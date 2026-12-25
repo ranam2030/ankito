@@ -26,10 +26,6 @@ const title =
 const more =
   'text-xs font-semibold uppercase tracking-[0.14em] underline decoration-line underline-offset-8'
 
-// A few category tiles share the whole row on a computer; six narrow columns left a gap after them.
-const TILE_COLS = ['lg:grid-cols-3', 'lg:grid-cols-4', 'lg:grid-cols-5', 'lg:grid-cols-6'] as const
-const tileCols = (n: number) => TILE_COLS[Math.min(Math.max(n, 3), 6) - 3]!
-
 const renderers: Record<SectionId, Render> = {
   newsletter: ({ ctx: { t } }) => (
     <section aria-labelledby="newsletter-title" className={`${wrap} max-w-xl`}>
@@ -142,9 +138,12 @@ const renderers: Record<SectionId, Render> = {
             status: 'active',
             categoryId: c.id,
           })
-          // The tile wears the first photo among the category's own products.
-          const image = [...(await imagesOf(products)).values()].flat()[0]
-          return { c, n: products.length, image }
+          // The tile wears the first photo among the category's own products; the next few
+          // products' photos peek out when the tile opens.
+          const [image, ...more] = [...(await imagesOf(products)).values()].flatMap((l) =>
+            l.slice(0, 1),
+          )
+          return { c, n: products.length, image, peek: more.slice(0, 3) }
         }),
     )
     const shown = tiles.filter((x) => x.n > 0)
@@ -156,15 +155,18 @@ const renderers: Record<SectionId, Render> = {
         <h2 id="tiles-title" className={title}>
           {t('home.categories')}
         </h2>
-        <ul
-          className={`grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 md:gap-x-6 ${tileCols(shown.length)}`}
-        >
-          {shown.map(({ c, n, image }) => (
-            <li key={c.id}>
+        {/* On a computer the tiles share one row and the one under the pointer (or focus) opens
+            wider, showing a few of its products; phones keep a two-column grid. */}
+        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:gap-6 lg:flex lg:gap-4">
+          {shown.map(({ c, n, image, peek }) => (
+            <li
+              key={c.id}
+              className="lg:min-w-0 lg:flex-1 lg:transition-[flex-grow] lg:duration-500 lg:ease-out lg:focus-within:flex-[2] lg:hover:flex-[2]"
+            >
               {/* The name is written on the photo, over a dark fade, so each tile reads as a poster. */}
               <Link
                 href={`/c/${c.slug}`}
-                className="group relative block aspect-[4/5] overflow-hidden rounded-card bg-neutral-800 text-white"
+                className="group relative block aspect-[4/5] overflow-hidden rounded-card bg-neutral-800 text-white transition-transform active:scale-[0.97] lg:aspect-auto lg:h-[30rem]"
               >
                 <span className="absolute inset-0 transition-transform duration-500 group-hover:scale-[1.07]">
                   {image && <ProductImage image={image} sizes="(min-width: 640px) 33vw, 50vw" />}
@@ -180,6 +182,22 @@ const renderers: Record<SectionId, Render> = {
                     </span>
                     <span className="mt-1.5 block text-xs font-semibold uppercase tracking-[0.14em]">
                       {t('home.items', { n })}
+                    </span>
+                    <span
+                      aria-hidden
+                      className="hidden items-center gap-2 overflow-hidden transition-all duration-500 lg:flex lg:max-h-0 lg:opacity-0 lg:group-hover:mt-4 lg:group-hover:max-h-14 lg:group-hover:opacity-100 lg:group-focus-visible:mt-4 lg:group-focus-visible:max-h-14 lg:group-focus-visible:opacity-100"
+                    >
+                      {peek.map((p) => (
+                        <span
+                          key={p.src}
+                          className="relative size-12 shrink-0 overflow-hidden rounded-full border-2 border-white"
+                        >
+                          <ProductImage image={p} sizes="48px" />
+                        </span>
+                      ))}
+                      <span className="whitespace-nowrap text-xs font-semibold uppercase tracking-[0.14em]">
+                        {t('shop.shop')}
+                      </span>
                     </span>
                   </span>
                   <span

@@ -1366,6 +1366,10 @@ test('home builder: new sections, order, category row count; trust strip and bud
   }
   await editProduct(page, `${shot} item`)
   await uploadPhoto(page)
+  // A second photographed product in the same category.
+  await createProduct(page, { name: `${shot} more`, price: '100', stock: '3', category: shot })
+  await editProduct(page, `${shot} more`)
+  await uploadPhoto(page, '#a8763e')
   // The brands row shows once the shop has a brand.
   await page.goto('/admin/brands')
   await page.getByLabel('Brand name').fill(`Brand ${id}`)
@@ -1423,17 +1427,25 @@ test('home builder: new sections, order, category row count; trust strip and bud
   await expect(promises).toContainText('Cash on delivery')
   await expect(promises.getByRole('listitem')).toHaveCount(3)
   const tiles = page.getByRole('region', { name: 'Shop by category' })
-  await expect(tiles.getByRole('link', { name: `${shot} 1 items` })).toBeVisible()
-  await expect(tiles.getByRole('link', { name: `${shot} 1 items` }).locator('img')).toHaveCount(1)
+  await expect(tiles.getByRole('link', { name: `${shot} 2 items` })).toBeVisible()
   await expect(tiles.getByRole('link', { name: `${plain} 1 items` }).locator('img')).toHaveCount(0)
-  // A few categories share the whole row on a computer, not six narrow columns with a gap after.
-  const shown = await tiles.getByRole('listitem').count()
-  const columns = await tiles
-    .getByRole('list')
-    .evaluate((e) => getComputedStyle(e).gridTemplateColumns.split(' ').length)
-  const wide = page.viewportSize()!.width >= 1024
-  expect(columns).toBe(wide ? Math.min(Math.max(shown, 3), 6) : 2)
-  await tiles.getByRole('link', { name: `${shot} 1 items` }).click()
+  // The other photographed product of the category peeks out of the tile as a small round photo.
+  await expect(tiles.getByRole('link', { name: `${shot} 2 items` }).locator('img')).toHaveCount(2)
+  const tile = tiles.getByRole('listitem')
+  const width = async (i: number) => (await tile.nth(i).boundingBox())!.width
+  if (page.viewportSize()!.width >= 1024) {
+    // On a computer the tiles share one row; the one under the pointer opens wider than the rest.
+    await tile.first().hover()
+    await expect.poll(async () => (await width(0)) / (await width(1))).toBeGreaterThan(1.5)
+    await page.mouse.move(0, 0)
+  } else {
+    // Phones keep two columns.
+    const columns = await tiles
+      .getByRole('list')
+      .evaluate((e) => getComputedStyle(e).gridTemplateColumns.split(' ').length)
+    expect(columns).toBe(2)
+  }
+  await tiles.getByRole('link', { name: `${shot} 2 items` }).click()
   await expect(page.getByRole('heading', { level: 1, name: shot })).toBeVisible()
   await page.goto('/')
   const rows = page.locator('section[aria-labelledby^="row-"]')

@@ -305,14 +305,15 @@ dialog::backdrop {
     transform: translateX(-50%);
   }
 }
-/* The hero photo is cut in at a slant beside the copy, and drifts closer while its slide shows. */
+/* The hero photo is cut in at a slant beside the copy, and breathes in and out while its slide
+   shows (a loop, so nothing waits on it to finish). */
 @media (min-width: 768px) {
   .rlc-hero-photo {
     clip-path: polygon(14% 0, 100% 0, 100% 100%, 0 100%);
   }
 }
 .rlc-slide[aria-hidden='false'] .rlc-hero-photo img {
-  animation: rlc-drift 14s ease-out both;
+  animation: rlc-drift 16s ease-in-out infinite alternate;
 }
 @keyframes rlc-drift {
   from {
