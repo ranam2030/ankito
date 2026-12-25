@@ -209,6 +209,11 @@ dialog::backdrop {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+/* With no name beside it the logo is the whole brand mark: draw it big enough to read. */
+[data-show-name='false'] img {
+  height: 3.5rem;
+  max-width: 14rem;
+}
 
 /* Footer presets (J1): centered stacks and centres the columns; minimal keeps only the bottom bar. */
 [data-footer='centered'] .rlc-footer-grid {

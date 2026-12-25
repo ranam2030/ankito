@@ -587,10 +587,24 @@ test('logos: owner uploads a logo and favicon, links a footer logo from Drive, t
   await expect(slot('footerLogo').getByRole('button', { name: 'Remove' })).toBeVisible()
 
   await page.goto('/')
-  await expect(page.getByRole('banner').locator('img[src*="/api/media/"]')).toHaveCount(1)
+  const headerLogo = page.getByRole('banner').locator('img[src*="/api/media/"]')
+  await expect(headerLogo).toHaveCount(1)
+  await expect(headerLogo).toHaveCSS('height', '40px')
   await expect(page.getByRole('contentinfo').locator('img[src*="/api/media/"]')).toHaveCount(1)
   await expect(page.locator('link[rel="icon"]').first()).toHaveAttribute('href', /\/api\/media\//)
   await a11y()
+
+  // With the name switched off the logo is the whole brand mark, so it is drawn bigger.
+  const publishName = async (show: boolean) => {
+    await page.goto('/admin/design')
+    await page.getByLabel('Show the shop name as logo text').setChecked(show)
+    await page.getByRole('button', { name: 'Publish' }).click()
+    await expect(page.getByRole('status').filter({ hasText: 'Published' })).toBeVisible()
+  }
+  await publishName(false)
+  await page.goto('/')
+  await expect(headerLogo).toHaveCSS('height', '56px')
+  await publishName(true)
 
   await page.goto('/admin/design')
   for (const s of ['logo', 'favicon', 'footerLogo']) {
