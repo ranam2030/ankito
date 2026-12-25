@@ -14,7 +14,7 @@ export const Breadcrumbs = ({
 }) => (
   <nav aria-label={label}>
     <JsonLd data={breadcrumbLd(base, items)} />
-    <ol className="flex flex-wrap items-center gap-1 text-sm text-muted">
+    <ol className="flex flex-wrap items-center gap-1 text-xs text-muted">
       {items.map((c, i) => (
         <li key={c.path} className="flex items-center gap-1">
           {i > 0 && <span aria-hidden>/</span>}

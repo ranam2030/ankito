@@ -17,7 +17,7 @@ export type Paths = {
 }
 
 const link =
-  'inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-control border border-line bg-surface px-4 text-sm font-semibold'
+  'inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-control border border-line bg-surface px-2 text-center text-sm font-semibold'
 
 /** B2: the owner's order buttons, in the owner's order. */
 export const BuyButtons = ({ item, qty, paths: P }: { item: Item; qty: number; paths: Paths }) => {
@@ -42,9 +42,10 @@ export const BuyButtons = ({ item, qty, paths: P }: { item: Item; qty: number; p
     ),
   }
   return (
-    <div className="flex flex-col gap-2" data-testid="buy-buttons">
+    // The first way to order gets the full width; the others pair up beside each other under it.
+    <div className="grid grid-cols-2 gap-2" data-testid="buy-buttons">
       {P.ids.map((id) => (
-        <div key={id} className="contents">
+        <div key={id} className="first:col-span-2 even:last:col-span-2">
           {button[id]}
         </div>
       ))}

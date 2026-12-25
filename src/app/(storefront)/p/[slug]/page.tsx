@@ -142,7 +142,7 @@ export default async function ProductPage({ params }: Props) {
   // A13: out of stock but taking pre-orders.
   const pre = p.stock <= 0 && v.inStock
   return (
-    <article className="mx-auto grid max-w-6xl gap-8 px-4 py-8 md:grid-cols-2 md:gap-x-14 lg:gap-x-20">
+    <article className="mx-auto grid max-w-6xl gap-8 px-4 py-8 md:grid-cols-2">
       <JsonLd data={jsonLd} />
       <div className="md:col-span-2">
         <Breadcrumbs
@@ -164,135 +164,144 @@ export default async function ProductPage({ params }: Props) {
           items: [{ item_id: p.id, item_name: p.name, price: p.price / 100 }],
         }}
       />
-      <div
-        data-fit={design.gallery.fit}
-        data-thumbs={design.gallery.thumbs}
-        // The photos stay in view on a computer while the details scroll past.
-        className="md:sticky md:top-24 md:self-start"
-      >
-        <ProductGallery
-          name={p.name}
-          images={images}
-          labels={{
-            photos: t('shop.photos'),
-            prev: t('shop.prevPhoto'),
-            next: t('shop.nextPhoto'),
-            photo: t('shop.photo'),
-          }}
-        />
-      </div>
-      <div className="flex flex-col gap-5">
-        <ProductBadges badges={v.badges} className="flex-row" />
-        <h1 className="font-heading text-3xl leading-tight md:text-4xl">{p.name}</h1>
-        {summary && (
-          <a href="#reviews" className="text-sm font-semibold" data-testid="rating">
-            <span aria-hidden>★</span>{' '}
-            {t('reviews.summary', { avg: summary.average, n: summary.count })}
-          </a>
-        )}
-        {brand && (
-          <a href={`/b/${brand.slug}`} className="text-sm font-semibold text-muted underline">
-            {t('shop.brand')}: {brand.name}
-          </a>
-        )}
-        {variants.length > 0 ? (
-          <VariantPicker
-            paths={paths}
-            options={p.options}
-            variants={variants}
+      {/* Photos and details share their own grid, so the pinned photos stop where the details end
+          and never slide over what follows. */}
+      <div className="grid gap-8 md:col-span-2 md:grid-cols-2 md:gap-x-14 lg:gap-x-20">
+        <div
+          data-fit={design.gallery.fit}
+          data-thumbs={design.gallery.thumbs}
+          // Pinned only on a screen tall enough to show the whole photo under the header.
+          className="md:self-start md:[@media(min-height:820px)]:sticky md:[@media(min-height:820px)]:top-24"
+        >
+          <ProductGallery
+            name={p.name}
+            images={images}
             labels={{
-              inStock: t('shop.inStock'),
-              soldOut: t('shop.soldOut'),
-              addToCart: t('shop.addToCart'),
-              orderNow: t('shop.orderNow'),
-              addToList: t('shop.addToList'),
-              selected: t('shop.selected'),
-              total: t('shop.selectedTotal'),
-              addAll: t('shop.addAll'),
-              remove: t('shop.remove'),
-            }}
-            moneyFormat={moneyFormat}
-          />
-        ) : (
-          <>
-            <p className="flex items-baseline gap-3 text-xl">
-              {v.price}
-              {v.compareAt && <s className="text-base font-normal text-muted">{v.compareAt}</s>}
-            </p>
-            <p className="text-sm text-muted" data-testid="availability">
-              {pre
-                ? `${t('shop.preOrder')} ${p.preOrderNote}`.trim()
-                : v.inStock
-                  ? t('shop.inStock')
-                  : t('shop.soldOut')}
-            </p>
-            <StockLeft n={v.left} label={t('shop.left')} />
-            {v.inStock && (
-              <QtyBuy item={item} max={pre ? 99 : p.stock} qtyLabel={t('shop.qty')} paths={paths} />
-            )}
-            {!v.inStock && on('backInStock') && (
-              <NotifyMe
-                productId={p.id}
-                labels={{
-                  title: t('notify.title'),
-                  phone: t('notify.phone'),
-                  send: t('notify.send'),
-                  done: t('notify.done'),
-                }}
-              />
-            )}
-          </>
-        )}
-        {on('aiImage') && images.length > 0 && (
-          <TryOn
-            productId={p.id}
-            labels={{
-              open: t('tryOn.open'),
-              title: t('tryOn.title'),
-              consent: t('tryOn.consent'),
-              photo: t('tryOn.photo'),
-              make: t('tryOn.make'),
-              wait: t('tryOn.wait'),
-              result: t('tryOn.result'),
-              close: t('common.close'),
-            }}
-          />
-        )}
-        {chart && (
-          <SizeChartButton
-            chart={chart}
-            labels={{ open: t('shop.sizeChart'), close: t('common.close') }}
-          />
-        )}
-        <p className="border-y border-line py-4 text-sm text-muted">{t('shop.cod')}</p>
-        <TrustStrip trust={business.trust} t={t} place="product" />
-        {stickyBuyBar(business, { variants: variants.length, inStock: v.inStock }) && (
-          <StickyBuy
-            item={item}
-            price={v.price}
-            labels={{ cart: t('shop.cart'), orderNow: t('shop.orderNow') }}
-          />
-        )}
-        <div className="flex flex-wrap items-start gap-x-8">
-          {on('wishlist') && (
-            <WishButton
-              item={item}
-              labels={{ add: t('wishlist.add'), saved: t('wishlist.saved') }}
-            />
-          )}
-          <Share
-            url={`${base}/p/${p.slug}`}
-            labels={{
-              share: t('shop.share'),
-              facebook: t('shop.shareFacebook'),
-              whatsapp: t('shop.shareWhatsapp'),
-              messenger: t('shop.shareMessenger'),
-              copy: t('shop.copyLink'),
-              copied: t('shop.copied'),
+              photos: t('shop.photos'),
+              prev: t('shop.prevPhoto'),
+              next: t('shop.nextPhoto'),
+              photo: t('shop.photo'),
             }}
           />
         </div>
-        <ProductTabs description={p.description} content={p.content} t={t} />
+        <div className="flex flex-col gap-5">
+          <ProductBadges badges={v.badges} className="flex-row" />
+          <h1 className="font-heading text-3xl leading-tight md:text-4xl">{p.name}</h1>
+          {summary && (
+            <a href="#reviews" className="text-sm font-semibold" data-testid="rating">
+              <span aria-hidden>★</span>{' '}
+              {t('reviews.summary', { avg: summary.average, n: summary.count })}
+            </a>
+          )}
+          {brand && (
+            <a href={`/b/${brand.slug}`} className="text-sm font-semibold text-muted underline">
+              {t('shop.brand')}: {brand.name}
+            </a>
+          )}
+          {variants.length > 0 ? (
+            <VariantPicker
+              paths={paths}
+              options={p.options}
+              variants={variants}
+              labels={{
+                inStock: t('shop.inStock'),
+                soldOut: t('shop.soldOut'),
+                addToCart: t('shop.addToCart'),
+                orderNow: t('shop.orderNow'),
+                addToList: t('shop.addToList'),
+                selected: t('shop.selected'),
+                total: t('shop.selectedTotal'),
+                addAll: t('shop.addAll'),
+                remove: t('shop.remove'),
+              }}
+              moneyFormat={moneyFormat}
+            />
+          ) : (
+            <>
+              <p className="flex items-baseline gap-3 text-xl">
+                {v.price}
+                {v.compareAt && <s className="text-base font-normal text-muted">{v.compareAt}</s>}
+              </p>
+              <p className="text-sm text-muted" data-testid="availability">
+                {pre
+                  ? `${t('shop.preOrder')} ${p.preOrderNote}`.trim()
+                  : v.inStock
+                    ? t('shop.inStock')
+                    : t('shop.soldOut')}
+              </p>
+              <StockLeft n={v.left} label={t('shop.left')} />
+              {v.inStock && (
+                <QtyBuy
+                  item={item}
+                  max={pre ? 99 : p.stock}
+                  qtyLabel={t('shop.qty')}
+                  paths={paths}
+                />
+              )}
+              {!v.inStock && on('backInStock') && (
+                <NotifyMe
+                  productId={p.id}
+                  labels={{
+                    title: t('notify.title'),
+                    phone: t('notify.phone'),
+                    send: t('notify.send'),
+                    done: t('notify.done'),
+                  }}
+                />
+              )}
+            </>
+          )}
+          {on('aiImage') && images.length > 0 && (
+            <TryOn
+              productId={p.id}
+              labels={{
+                open: t('tryOn.open'),
+                title: t('tryOn.title'),
+                consent: t('tryOn.consent'),
+                photo: t('tryOn.photo'),
+                make: t('tryOn.make'),
+                wait: t('tryOn.wait'),
+                result: t('tryOn.result'),
+                close: t('common.close'),
+              }}
+            />
+          )}
+          {chart && (
+            <SizeChartButton
+              chart={chart}
+              labels={{ open: t('shop.sizeChart'), close: t('common.close') }}
+            />
+          )}
+          <p className="border-y border-line py-4 text-sm text-muted">{t('shop.cod')}</p>
+          <TrustStrip trust={business.trust} t={t} place="product" />
+          {stickyBuyBar(business, { variants: variants.length, inStock: v.inStock }) && (
+            <StickyBuy
+              item={item}
+              price={v.price}
+              labels={{ cart: t('shop.cart'), orderNow: t('shop.orderNow') }}
+            />
+          )}
+          <div className="flex flex-wrap items-start gap-x-8">
+            {on('wishlist') && (
+              <WishButton
+                item={item}
+                labels={{ add: t('wishlist.add'), saved: t('wishlist.saved') }}
+              />
+            )}
+            <Share
+              url={`${base}/p/${p.slug}`}
+              labels={{
+                share: t('shop.share'),
+                facebook: t('shop.shareFacebook'),
+                whatsapp: t('shop.shareWhatsapp'),
+                messenger: t('shop.shareMessenger'),
+                copy: t('shop.copyLink'),
+                copied: t('shop.copied'),
+              }}
+            />
+          </div>
+          <ProductTabs description={p.description} content={p.content} t={t} />
+        </div>
       </div>
       {recs.together.length > 0 && (
         <div className="md:col-span-2">

@@ -1222,6 +1222,20 @@ test('product page: gallery arrows and thumbnails, fit and thumbnail settings, s
   await share.getByRole('button', { name: 'Copy link' }).click()
   await expect(share.getByText('Link copied')).toBeVisible()
 
+  // Scrolled to the end, the photos have stopped with the details; they never cover what follows.
+  await page.evaluate(() => scrollTo(0, document.body.scrollHeight))
+  const covered = await page.evaluate(() => {
+    const photos = document.querySelector('[data-fit]')!
+    const end = photos.getBoundingClientRect().bottom
+    return [...document.querySelectorAll('article > *')].filter((e) => {
+      const r = e.getBoundingClientRect()
+      const after = photos.compareDocumentPosition(e) === Node.DOCUMENT_POSITION_FOLLOWING
+      return after && r.height > 0 && r.top < end - 1
+    }).length
+  })
+  expect(covered).toBe(0)
+  await page.evaluate(() => scrollTo(0, 0))
+
   const qty = page.getByRole('group', { name: 'Quantity', exact: true })
   for (const b of ['+', '+', '+', '−'] as const) await qty.getByRole('button', { name: b }).click()
   await expect(qty.locator('output')).toHaveText('2')
