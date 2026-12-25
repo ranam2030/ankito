@@ -141,6 +141,7 @@
   "categories.archive": "আর্কাইভ",
   "categories.archived": "আর্কাইভ করা",
   "field.categoryName": "ক্যাটাগরির নাম",
+  "field.categoryDescription": "ছোট বিবরণ",
   "field.parent": "মূল ক্যাটাগরি",
   "categories.products": "{{n}}টি পণ্য",
   "stock.title": "স্টক",

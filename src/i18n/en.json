@@ -141,6 +141,7 @@
   "categories.archive": "Archive",
   "categories.archived": "Archived",
   "field.categoryName": "Category name",
+  "field.categoryDescription": "Short description",
   "field.parent": "Parent category",
   "categories.products": "{{n}} products",
   "stock.title": "Stock",

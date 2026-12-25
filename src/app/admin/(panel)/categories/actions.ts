@@ -2,11 +2,12 @@
 
 import { act, type ActionState } from '../act'
 
-// Both are inputs of every category form, so `get` never returns null here.
+// All are inputs of every category form, so `get` never returns null here.
 const read = (f: FormData) => ({
   name: f.get('name') as string,
   parentId: (f.get('parentId') as string) || null,
   sizeChartId: (f.get('sizeChartId') as string) || null,
+  seoDescription: (f.get('seoDescription') as string).trim() || null,
 })
 
 export async function addCategory(_: ActionState, form: FormData) {

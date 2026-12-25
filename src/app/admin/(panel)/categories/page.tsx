@@ -30,6 +30,17 @@ export default async function CategoriesPage({
   const { catalog, store, locale, t } = await adminContext('products.manage')
   const all = await catalog.listCategories(store.id)
   const charts = await catalog.listSizeCharts(store.id)
+  const describe = (current: string | null) => (
+    <Field
+      id="seoDescription"
+      name="seoDescription"
+      maxLength={170}
+      defaultValue={current ?? ''}
+      label={t('field.categoryDescription')}
+      help={helpText(locale, 'category.description')}
+      helpLabel={t('common.help')}
+    />
+  )
   const chartSelect = (current: string | null) => (
     <div className="flex flex-col gap-1.5 text-sm font-semibold">
       <label htmlFor="sizeChartId">{t('field.sizeChart')}</label>
@@ -107,8 +118,10 @@ export default async function CategoriesPage({
             }))}
           />
         )}
+        {/* Keys keep the two forms apart: without them React reuses an input across forms and
+            text typed in one shows up in another field of the other. */}
         {editing ? (
-          <Card>
+          <Card key={editing.id}>
             <ActionForm action={updateCategory} className="flex flex-col gap-4">
               <h2 className="font-semibold">{t('categories.edit')}</h2>
               <input type="hidden" name="id" value={editing.id} />
@@ -121,6 +134,7 @@ export default async function CategoriesPage({
                 help={helpText(locale, 'category.name')}
                 helpLabel={t('common.help')}
               />
+              {describe(editing.seoDescription)}
               {parentSelect(editing.parentId, editing.id)}
               {chartSelect(editing.sizeChartId)}
               <div className="flex gap-2">
@@ -134,7 +148,7 @@ export default async function CategoriesPage({
             </ActionForm>
           </Card>
         ) : (
-          <Card>
+          <Card key="add">
             <ActionForm action={addCategory} className="flex flex-col gap-4">
               <h2 className="font-semibold">{t('categories.add')}</h2>
               <Field
@@ -145,6 +159,7 @@ export default async function CategoriesPage({
                 help={helpText(locale, 'category.name')}
                 helpLabel={t('common.help')}
               />
+              {describe(null)}
               {parentSelect(null)}
               {chartSelect(null)}
               <Button type="submit" icon="plus">

@@ -50,6 +50,32 @@ test('categories: add, nest, rename, block cycles, reorder and archive', async (
   await page.getByRole('button', { name: 'Save' }).click()
   await expect(page.getByRole('link', { name: `Rice+ ${id}` })).toBeVisible()
 
+  // A short description shows under the category's name on the shop and in search results.
+  await page.getByRole('link', { name: `Rice+ ${id}` }).click()
+  await expect(page.getByRole('heading', { name: 'Edit category' })).toBeVisible()
+  await page.getByLabel('Short description').fill(`  Fragrant rice ${id}  `)
+  await page.getByRole('button', { name: 'Save' }).click()
+  // Saving goes back to the list; wait for it so the next click opens the saved category.
+  await expect(page.getByRole('heading', { name: 'Edit category' })).toHaveCount(0)
+  await page.getByRole('link', { name: `Rice+ ${id}` }).click()
+  await expect(page.getByRole('heading', { name: 'Edit category' })).toBeVisible()
+  await expect(page.getByLabel('Category name')).toHaveValue(`Rice+ ${id}`)
+  await expect(page.getByLabel('Short description')).toHaveValue(`Fragrant rice ${id}`)
+  await page.goto('/')
+  const href = await page
+    .locator('a[href^="/c/"]')
+    .filter({ hasText: `Rice+ ${id}` })
+    .first()
+    .getAttribute('href')
+  await page.goto(href!)
+  await expect(page.getByRole('main').getByText(`Fragrant rice ${id}`)).toBeVisible()
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+    'content',
+    `Fragrant rice ${id}`,
+  )
+  await a11y()
+  await page.goto('/admin/categories')
+
   await drag(page, `Oil ${id}`)
 
   await page.getByRole('link', { name: `Oil ${id}` }).click()

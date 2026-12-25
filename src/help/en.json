@@ -15,6 +15,7 @@
   "product.seoTitle": "Title on Google. Up to 70 characters.",
   "product.seoDescription": "Short summary on Google. Up to 170 characters.",
   "category.name": "Shown in the store menu, e.g. “Rice” or “Gift Sets”.",
+  "category.description": "One or two sentences about what is in this category. Shown under its name and in Google results. Up to 170 characters.",
   "brand.name": "The maker or label shoppers know, e.g. “Aarong” or “Walton”.",
   "trust.tradeLicence": "From your city corporation or union parishad licence.",
   "trust.tin": "Taxpayer identification number (e-TIN).",

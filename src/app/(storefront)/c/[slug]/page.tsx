@@ -38,6 +38,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
         ]}
       />
       <h1 className="font-heading text-3xl md:text-4xl">{c.name}</h1>
+      {c.seoDescription && <p className="max-w-2xl text-lg text-muted">{c.seoDescription}</p>}
       <CategoryNav categories={categories} active={c.slug} allLabel={t('shop.all')} />
       <ProductListing
         products={products}
