@@ -135,6 +135,12 @@ dialog::backdrop {
   background: color-mix(in srgb, var(--color-surface) 70%, transparent);
   backdrop-filter: blur(12px);
 }
+.rlc-card.rlc-card[data-bare] {
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+  backdrop-filter: none;
+}
 /* Motion levels: subtle = quick ease-out, smooth = iOS curve, playful = spring. */
 [data-motion='subtle'] {
   --motion-ease: var(--ease-out);

@@ -20,6 +20,10 @@ type Ctx = Awaited<ReturnType<typeof storefront>>
 
 type Render = (p: { ctx: Ctx; settings: Record<string, unknown> }) => ReactNode | Promise<ReactNode>
 const wrap = 'mx-auto flex w-full max-w-6xl flex-col gap-4 px-4'
+// The home page's main headings sit centred, with room to breathe.
+const title = 'text-center font-heading text-3xl md:text-4xl'
+const more =
+  'text-xs font-semibold uppercase tracking-[0.14em] underline decoration-line underline-offset-8'
 
 // A few category tiles share the whole row on a computer; six narrow columns left a gap after them.
 const TILE_COLS = ['lg:grid-cols-3', 'lg:grid-cols-4', 'lg:grid-cols-5', 'lg:grid-cols-6'] as const
@@ -144,36 +148,43 @@ const renderers: Record<SectionId, Render> = {
     )
     const shown = tiles.filter((x) => x.n > 0)
     return (
-      <section aria-labelledby="tiles-title" className={`${wrap} has-[ul:empty]:hidden`}>
-        <div className="flex items-baseline justify-between gap-3">
-          <h2 id="tiles-title" className="font-heading text-2xl">
-            {t('home.categories')}
-          </h2>
-          <Link href="/search" className="text-sm font-semibold underline">
-            {t('shop.all')} →
-          </Link>
-        </div>
-        <ul className={`grid grid-cols-2 gap-3 sm:grid-cols-3 ${tileCols(shown.length)}`}>
+      <section
+        aria-labelledby="tiles-title"
+        className={`${wrap} gap-8 has-[ul:empty]:hidden md:gap-10`}
+      >
+        <h2 id="tiles-title" className={title}>
+          {t('home.categories')}
+        </h2>
+        <ul
+          className={`grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 md:gap-x-6 ${tileCols(shown.length)}`}
+        >
           {shown.map(({ c, n, image }) => (
             <li key={c.id}>
-              <Link href={`/c/${c.slug}`} className="group flex flex-col gap-2">
-                <span className="relative block aspect-square overflow-hidden rounded-card bg-soft">
-                  {image && <ProductImage image={image} sizes="(min-width: 640px) 33vw, 50vw" />}
+              <Link href={`/c/${c.slug}`} className="group flex flex-col gap-4">
+                <span className="relative block aspect-[4/5] overflow-hidden rounded-card bg-soft">
+                  <span className="absolute inset-0 transition-transform duration-500 group-hover:scale-[1.04]">
+                    {image && <ProductImage image={image} sizes="(min-width: 640px) 33vw, 50vw" />}
+                  </span>
                 </span>
                 <span className="text-center">
-                  <span className="block font-semibold group-hover:underline">{c.name}</span>
-                  <span className="block text-xs text-muted">{t('home.items', { n })}</span>
+                  <span className="block text-sm font-semibold uppercase tracking-[0.14em] group-hover:underline">
+                    {c.name}
+                  </span>
+                  <span className="mt-1 block text-xs text-muted">{t('home.items', { n })}</span>
                 </span>
               </Link>
             </li>
           ))}
         </ul>
+        <Link href="/search" className={`${more} mx-auto`}>
+          {t('shop.all')} →
+        </Link>
       </section>
     )
   },
   'product-grid': async ({ ctx: { catalog, store, t } }) => (
-    <section id="products" className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4">
-      <h2 className="font-heading text-2xl">{t('shop.products')}</h2>
+    <section id="products" className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 md:gap-10">
+      <h2 className={title}>{t('shop.products')}</h2>
       <ProductGrid products={await catalog.listProducts(store.id, { status: 'active' })} />
     </section>
   ),
@@ -259,6 +270,25 @@ const renderers: Record<SectionId, Render> = {
       </ul>
     </section>
   ),
+  promises: ({ ctx: { business, money, t } }) => (
+    <section aria-label={t('home.promises')} className="border-y border-line">
+      <ul className="mx-auto grid w-full max-w-6xl gap-8 px-4 py-10 text-center md:grid-cols-3 md:py-12">
+        {[
+          {
+            head: t('shop.delivery'),
+            body: business.deliveryZones.map((z) => `${z.label} ${money(z.charge)}`).join(' · '),
+          },
+          { head: t('home.promiseCod'), body: t('home.promiseCodBody') },
+          { head: t('home.promiseHelp'), body: t('home.promiseHelpBody') },
+        ].map((p) => (
+          <li key={p.head} className="flex flex-col gap-2">
+            <span className="font-heading text-xl">{p.head}</span>
+            <span className="text-sm text-muted">{p.body}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ),
   'trust-strip': ({ ctx: { business, t } }) => (
     <div className={wrap}>
       <TrustStrip trust={business.trust} t={t} place="home" />
@@ -276,7 +306,7 @@ const renderers: Record<SectionId, Render> = {
 
 /** Renders a page's resolved sections in order. */
 export const Sections = ({ sections, ctx }: { sections: ResolvedSection[]; ctx: Ctx }) => (
-  <div className="flex flex-col gap-10 md:gap-16">
+  <div className="flex flex-col gap-14 md:gap-24">
     {sections.map((s, i) => {
       const Section = renderers[s.id]
       return <Section key={`${s.id}-${i}`} ctx={ctx} settings={s.settings} />

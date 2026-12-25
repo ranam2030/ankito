@@ -7,7 +7,7 @@ import type { Slots } from '../_contract'
 const initial = (name: string) => name.trim().charAt(0).toUpperCase()
 
 export const Header: Slots['Header'] = ({ store, categories, actions }) => (
-  <header className="rlc-header sticky top-0 z-20 bg-header text-header-text shadow-[0_6px_20px_-12px_rgb(34_56_28/0.35)]">
+  <header className="rlc-header sticky top-0 z-20 border-b border-line bg-header text-header-text">
     <div className="mx-auto flex max-w-6xl items-center gap-4 px-4 py-2">
       <Link
         data-show-name={String(store.showName)}
@@ -27,12 +27,15 @@ export const Header: Slots['Header'] = ({ store, categories, actions }) => (
         />
         <span className="rlc-brand-name">{store.name}</span>
       </Link>
-      <nav aria-label="Categories" className="hidden flex-1 justify-center gap-2 text-sm md:flex">
+      <nav
+        aria-label="Categories"
+        className="hidden flex-1 justify-center gap-4 text-xs font-semibold uppercase tracking-[0.14em] md:flex"
+      >
         {categories.map((c) => (
           <Link
             key={c.slug}
             href={`/c/${c.slug}`}
-            className="rounded-full px-3 py-2.5 hover:bg-soft"
+            className="px-2 py-3 underline-offset-8 hover:underline"
           >
             {c.name}
           </Link>
@@ -59,10 +62,16 @@ export const Hero: Slots['Hero'] = ({ store, title, sub, cta }) => (
   </section>
 )
 
+// The photo is the card here: the words sit bare underneath, whatever card style is picked.
 export const ProductCard: Slots['ProductCard'] = ({ product, action, labels }) => (
-  <article className="rlc-card relative flex h-full flex-col overflow-hidden rounded-card bg-surface shadow-[0_10px_30px_-18px_rgb(34_56_28/0.45)]">
+  <article data-bare className="rlc-card group relative flex h-full flex-col">
     {/* Duplicate of the title link: hidden from AT and tab order to avoid a nameless link. */}
-    <Link href={`/p/${product.slug}`} aria-hidden tabIndex={-1} className="relative z-10 block">
+    <Link
+      href={`/p/${product.slug}`}
+      aria-hidden
+      tabIndex={-1}
+      className="relative z-10 block overflow-hidden rounded-card"
+    >
       <span className="rlc-media relative flex aspect-square items-center justify-center bg-soft font-heading text-5xl text-muted">
         {product.image ? (
           <ProductImage image={product.image} sizes="(min-width: 768px) 25vw, 50vw" />
@@ -72,19 +81,19 @@ export const ProductCard: Slots['ProductCard'] = ({ product, action, labels }) =
       </span>
       <ProductBadges badges={product.badges} className="absolute left-3 top-3" />
     </Link>
-    <div className="flex flex-1 flex-col gap-2 p-4">
+    <div className="flex flex-1 flex-col gap-1.5 pt-4">
       <Link
         href={`/p/${product.slug}`}
-        className="after:absolute after:inset-0 font-semibold leading-snug"
+        className="after:absolute after:inset-0 text-sm leading-snug group-hover:underline"
       >
         {product.name}
       </Link>
       <CardRating rating={product.rating} />
       <p className="flex items-baseline gap-2">
-        <span className="font-heading text-xl">{product.price}</span>
+        <span className="text-sm font-semibold">{product.price}</span>
         {product.compareAt && <s className="text-sm text-muted">{product.compareAt}</s>}
       </p>
-      <div className="mt-auto">
+      <div className="mt-auto pt-1">
         <StockLeft n={product.left} label={labels.left} />
         {product.inStock ? (
           <div className="relative z-10">{action}</div>

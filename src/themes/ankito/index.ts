@@ -29,6 +29,6 @@ export const theme: Theme = {
       accentTint: '#2E2617',
     },
   },
-  radius: { card: 18, control: 10 },
+  radius: { card: 4, control: 4 },
   slots: { Header, Hero, ProductCard },
 }

@@ -16,6 +16,8 @@ export const sectionSchemas = {
   brands: none,
   'budget-bands': none,
   'trust-strip': none,
+  // Three plain promises under the hero: delivery charges, cash on delivery, help.
+  promises: none,
   'screenshot-reviews': none,
   // A9 / B11: shown only while their (paid) modules are on and there is something to show.
   combos: none,

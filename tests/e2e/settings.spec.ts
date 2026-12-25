@@ -1131,6 +1131,17 @@ test('promotions: every banner kind, the video lock, embeds that load on tap, an
   await slider(true, 'slide')
   await page.goto('/')
   await expect(hero).toHaveAttribute('data-effect', 'slide')
+  // One poster is a still hero: nothing to page through, so no arrows or dots.
+  await expect(hero.getByRole('button', { name: 'Next slide' })).toBeVisible()
+  await page.goto('/admin/promotions')
+  await row(`Puja ${id}`).getByRole('button', { name: 'Hide' }).click()
+  await expect(row(`Puja ${id}`)).toContainText('Hidden')
+  await page.goto('/')
+  await expect(hero).toContainText(`Eid ${id}`)
+  await expect(hero.getByRole('button')).toHaveCount(0)
+  await page.goto('/admin/promotions')
+  await row(`Puja ${id}`).getByRole('button', { name: 'Show' }).click()
+  await expect(row(`Puja ${id}`)).toContainText('Showing')
   await slider(false, 'slide')
   await page.goto('/')
   await expect(page.getByRole('region', { name: 'Featured' })).toHaveCount(0)
@@ -1339,6 +1350,7 @@ test('home builder: new sections, order, category row count; trust strip and bud
     'budget-bands',
     'trust-strip',
     'screenshot-reviews',
+    'promises',
   ]) {
     await row(id).getByRole('button', { name: 'Turn on' }).click()
     await expect(row(id)).toContainText('On')
@@ -1373,6 +1385,11 @@ test('home builder: new sections, order, category row count; trust strip and bud
   await expect(page.getByRole('region', { name: 'Verified business' })).toHaveCount(0)
   await expect(page.getByRole('heading', { name: 'Shop by budget' })).toHaveCount(0)
   await expect(page.getByRole('heading', { name: 'Shop by brand' })).toBeVisible()
+  // The promises row states the delivery charges, cash on delivery and help in plain words.
+  const promises = page.getByRole('region', { name: 'Why shop with us' })
+  await expect(promises).toContainText(/Inside Dhaka ৳\s?60/)
+  await expect(promises).toContainText('Cash on delivery')
+  await expect(promises.getByRole('listitem')).toHaveCount(3)
   const tiles = page.getByRole('region', { name: 'Shop by category' })
   await expect(tiles.getByRole('link', { name: `${shot} 1 items` })).toBeVisible()
   await expect(tiles.getByRole('link', { name: `${shot} 1 items` }).locator('img')).toHaveCount(1)

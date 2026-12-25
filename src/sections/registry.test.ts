@@ -23,6 +23,7 @@ describe('sections registry', () => {
     ).toEqual([{ id: 'hero', settings: {} }])
     expect(isSectionId('hero')).toBe(true)
     expect(isSectionId('toString')).toBe(false)
+    expect(isSectionId('promises')).toBe(true)
   })
 
   it('falls back to the default layout when nothing valid is stored', () => {

@@ -39,9 +39,9 @@ export const HeroSlider = ({
       onMouseLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
-      className="rlc-slider relative mx-auto w-full max-w-7xl overflow-hidden px-4 pt-3 md:pt-4 lg:px-8"
+      className="rlc-slider relative w-full overflow-hidden"
     >
-      <div className="relative h-[34rem] overflow-hidden rounded-card md:h-[36rem] lg:h-[40rem]">
+      <div className="relative h-[38rem] overflow-hidden md:h-[36rem] lg:h-[42rem]">
         {slides.map((s, i) => (
           <div
             key={i}
@@ -57,7 +57,11 @@ export const HeroSlider = ({
           </div>
         ))}
       </div>
-      <div className="mt-3 flex items-center justify-center gap-2">
+      {/* A single poster is a still hero: nothing to page through. */}
+      <div
+        data-count={n}
+        className="mt-3 flex items-center justify-center gap-2 data-[count='1']:hidden"
+      >
         <button
           type="button"
           onClick={() => go(active - 1)}
