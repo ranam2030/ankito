@@ -16,6 +16,7 @@ import { BottomNav } from './bottom-nav'
 import { CartButton, CartDrawer } from './cart-drawer'
 import { HelpBubble } from './help-bubble'
 import { MobileMenu } from './mobile-menu'
+import { LogoTop } from './logo-top'
 import { RegisterSw } from './register-sw'
 import { RefCapture } from './ref-capture'
 import { WishlistLink } from './wishlist-buttons'
@@ -178,55 +179,57 @@ export default async function StorefrontLayout({ children }: { children: ReactNo
             close={t('common.close')}
           />
         )}
-        <Header
-          store={store}
-          categories={categories}
-          actions={
-            <>
-              {/* B11: the running sale, one tap away from every page. */}
-              {sale && (
-                <Link
-                  href="/flash-sale"
-                  data-testid="flash-button"
-                  className="inline-flex min-h-11 shrink-0 items-center rounded-control bg-danger px-2.5 text-xs font-semibold whitespace-nowrap text-white sm:px-3 sm:text-sm"
+        <LogoTop>
+          <Header
+            store={store}
+            categories={categories}
+            actions={
+              <>
+                {/* B11: the running sale, one tap away from every page. */}
+                {sale && (
+                  <Link
+                    href="/flash-sale"
+                    data-testid="flash-button"
+                    className="inline-flex min-h-11 shrink-0 items-center rounded-control bg-danger px-2.5 text-xs font-semibold whitespace-nowrap text-white sm:px-3 sm:text-sm"
+                  >
+                    {t('flash.button')}
+                  </Link>
+                )}
+                {/* Wide screens get a search box in the header; phones search from the bottom nav. */}
+                <form
+                  role="search"
+                  aria-label={t('shop.searchPlaceholder')}
+                  action="/search"
+                  className="hidden h-11 items-center gap-2 rounded-full border border-line bg-surface px-4 text-sm text-text lg:flex"
                 >
-                  {t('flash.button')}
-                </Link>
-              )}
-              {/* Wide screens get a search box in the header; phones search from the bottom nav. */}
-              <form
-                role="search"
-                aria-label={t('shop.searchPlaceholder')}
-                action="/search"
-                className="hidden h-11 items-center gap-2 rounded-full border border-line bg-surface px-4 text-sm text-text lg:flex"
-              >
-                <Icon name="search" size={16} />
-                <input
-                  type="search"
-                  name="q"
-                  aria-label={t('shop.search')}
-                  placeholder={t('shop.searchPlaceholder')}
-                  className="w-44 bg-transparent outline-none placeholder:text-muted"
+                  <Icon name="search" size={16} />
+                  <input
+                    type="search"
+                    name="q"
+                    aria-label={t('shop.search')}
+                    placeholder={t('shop.searchPlaceholder')}
+                    className="w-44 bg-transparent outline-none placeholder:text-muted"
+                  />
+                </form>
+                {business.language.switcher && <LangToggle locale={locale} />}
+                {on('wishlist') && <WishlistLink label={t('wishlist.title')} />}
+                <span className="rlc-header-cart">
+                  <CartButton label={t('shop.cart')} />
+                </span>
+                <MobileMenu
+                  categories={categories}
+                  pages={footerPages}
+                  labels={{
+                    menu: t('shop.menu'),
+                    search: t('shop.searchPlaceholder'),
+                    all: t('shop.all'),
+                    track: t('shop.track'),
+                  }}
                 />
-              </form>
-              {business.language.switcher && <LangToggle locale={locale} />}
-              {on('wishlist') && <WishlistLink label={t('wishlist.title')} />}
-              <span className="rlc-header-cart">
-                <CartButton label={t('shop.cart')} />
-              </span>
-              <MobileMenu
-                categories={categories}
-                pages={footerPages}
-                labels={{
-                  menu: t('shop.menu'),
-                  search: t('shop.searchPlaceholder'),
-                  all: t('shop.all'),
-                  track: t('shop.track'),
-                }}
-              />
-            </>
-          }
-        />
+              </>
+            }
+          />
+        </LogoTop>
       </div>
       {/* BUG-08: long unbroken names and queries wrap in the page and footer instead of pushing
           the page sideways. The header nav is left alone: it scrolls sideways, and wrapping

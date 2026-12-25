@@ -830,6 +830,15 @@ test('products CSV: check, import (create + update + image link), export; the ex
   await anon.dispose()
 })
 
+test('the header logo brings a scrolled page back to the top', async ({ page }) => {
+  await page.goto('/')
+  await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight))
+  expect(await page.evaluate(() => scrollY)).toBeGreaterThan(0)
+  await page.getByRole('banner').locator('a[href="/"]').click()
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(0)
+  await expect(page).toHaveURL(/\/$/)
+})
+
 test('robots.txt and sitemap.xml use the store origin', async ({ page, request }) => {
   const name = `Mapped ${uid()}`
   await signedIn(page)
