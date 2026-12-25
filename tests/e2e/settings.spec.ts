@@ -1377,6 +1377,13 @@ test('home builder: new sections, order, category row count; trust strip and bud
   await expect(tiles.getByRole('link', { name: `${shot} 1 items` })).toBeVisible()
   await expect(tiles.getByRole('link', { name: `${shot} 1 items` }).locator('img')).toHaveCount(1)
   await expect(tiles.getByRole('link', { name: `${plain} 1 items` }).locator('img')).toHaveCount(0)
+  // A few categories share the whole row on a computer, not six narrow columns with a gap after.
+  const shown = await tiles.getByRole('listitem').count()
+  const columns = await tiles
+    .getByRole('list')
+    .evaluate((e) => getComputedStyle(e).gridTemplateColumns.split(' ').length)
+  const wide = page.viewportSize()!.width >= 1024
+  expect(columns).toBe(wide ? Math.min(Math.max(shown, 3), 6) : 2)
   await tiles.getByRole('link', { name: `${shot} 1 items` }).click()
   await expect(page.getByRole('heading', { level: 1, name: shot })).toBeVisible()
   await page.goto('/')

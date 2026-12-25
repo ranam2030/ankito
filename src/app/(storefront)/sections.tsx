@@ -21,6 +21,10 @@ type Ctx = Awaited<ReturnType<typeof storefront>>
 type Render = (p: { ctx: Ctx; settings: Record<string, unknown> }) => ReactNode | Promise<ReactNode>
 const wrap = 'mx-auto flex w-full max-w-6xl flex-col gap-4 px-4'
 
+// A few category tiles share the whole row on a computer; six narrow columns left a gap after them.
+const TILE_COLS = ['lg:grid-cols-3', 'lg:grid-cols-4', 'lg:grid-cols-5', 'lg:grid-cols-6'] as const
+const tileCols = (n: number) => TILE_COLS[Math.min(Math.max(n, 3), 6) - 3]!
+
 const renderers: Record<SectionId, Render> = {
   newsletter: ({ ctx: { t } }) => (
     <section aria-labelledby="newsletter-title" className={`${wrap} max-w-xl`}>
@@ -138,6 +142,7 @@ const renderers: Record<SectionId, Render> = {
           return { c, n: products.length, image }
         }),
     )
+    const shown = tiles.filter((x) => x.n > 0)
     return (
       <section aria-labelledby="tiles-title" className={`${wrap} has-[ul:empty]:hidden`}>
         <div className="flex items-baseline justify-between gap-3">
@@ -148,27 +153,20 @@ const renderers: Record<SectionId, Render> = {
             {t('shop.all')} →
           </Link>
         </div>
-        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-          {tiles
-            .filter((x) => x.n > 0)
-            .map(({ c, n, image }) => (
-              <li key={c.id}>
-                <Link href={`/c/${c.slug}`} className="group flex flex-col gap-2">
-                  <span className="relative block aspect-square overflow-hidden rounded-card bg-soft">
-                    {image && (
-                      <ProductImage
-                        image={image}
-                        sizes="(min-width: 1024px) 16vw, (min-width: 640px) 33vw, 50vw"
-                      />
-                    )}
-                  </span>
-                  <span className="text-center">
-                    <span className="block font-semibold group-hover:underline">{c.name}</span>
-                    <span className="block text-xs text-muted">{t('home.items', { n })}</span>
-                  </span>
-                </Link>
-              </li>
-            ))}
+        <ul className={`grid grid-cols-2 gap-3 sm:grid-cols-3 ${tileCols(shown.length)}`}>
+          {shown.map(({ c, n, image }) => (
+            <li key={c.id}>
+              <Link href={`/c/${c.slug}`} className="group flex flex-col gap-2">
+                <span className="relative block aspect-square overflow-hidden rounded-card bg-soft">
+                  {image && <ProductImage image={image} sizes="(min-width: 640px) 33vw, 50vw" />}
+                </span>
+                <span className="text-center">
+                  <span className="block font-semibold group-hover:underline">{c.name}</span>
+                  <span className="block text-xs text-muted">{t('home.items', { n })}</span>
+                </span>
+              </Link>
+            </li>
+          ))}
         </ul>
       </section>
     )
@@ -278,7 +276,7 @@ const renderers: Record<SectionId, Render> = {
 
 /** Renders a page's resolved sections in order. */
 export const Sections = ({ sections, ctx }: { sections: ResolvedSection[]; ctx: Ctx }) => (
-  <div className="flex flex-col gap-6">
+  <div className="flex flex-col gap-10 md:gap-16">
     {sections.map((s, i) => {
       const Section = renderers[s.id]
       return <Section key={`${s.id}-${i}`} ctx={ctx} settings={s.settings} />
