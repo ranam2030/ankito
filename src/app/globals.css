@@ -228,6 +228,13 @@ dialog::backdrop {
   text-align: center;
 }
 /* text-align does not move a logo narrower than its column: centre the column's items too. */
+/* A wide logo is letterboxed in its box: keep it against the column's left edge, centred only when the footer is. */
+.rlc-footer-grid img {
+  object-position: left center;
+}
+[data-footer='centered'] .rlc-footer-grid img {
+  object-position: center;
+}
 [data-footer='centered'] .rlc-footer-grid > * {
   align-items: center;
 }

@@ -48,11 +48,11 @@ export const PromoBanners = async () => {
         )
       case 'images':
         return (
-          <div className="flex flex-col gap-3">
+          <div className="flex flex-col items-center gap-5 text-center">
             <ul
               // Focusable so keyboard users can scroll the slideshow.
               tabIndex={0}
-              className="flex snap-x snap-mandatory overflow-x-auto rounded-card outline-accent"
+              className="flex w-full snap-x snap-mandatory overflow-x-auto rounded-card outline-accent"
               aria-label={t('promotions.title')}
             >
               {d.mediaIds.map((id) => (
@@ -67,7 +67,7 @@ export const PromoBanners = async () => {
                 </li>
               ))}
             </ul>
-            <p className="font-heading text-2xl">{d.message}</p>
+            <p className="font-heading text-3xl md:text-4xl">{d.message}</p>
             <Cta href={d.href} label={d.cta} />
           </div>
         )
@@ -105,7 +105,7 @@ export const PromoBanners = async () => {
     banners.length > 0 && (
       <section
         aria-label={t('promotions.title')}
-        className="mx-auto flex max-w-6xl flex-col gap-6 px-4 pt-6"
+        className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 pt-6"
       >
         {banners.map((b) => (
           <div key={b.id}>{one(b)}</div>

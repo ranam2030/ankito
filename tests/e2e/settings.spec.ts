@@ -590,7 +590,10 @@ test('logos: owner uploads a logo and favicon, links a footer logo from Drive, t
   const headerLogo = page.getByRole('banner').locator('img[src*="/api/media/"]')
   await expect(headerLogo).toHaveCount(1)
   await expect(headerLogo).toHaveCSS('height', '40px')
-  await expect(page.getByRole('contentinfo').locator('img[src*="/api/media/"]')).toHaveCount(1)
+  const footerLogo = page.getByRole('contentinfo').locator('img[src*="/api/media/"]')
+  await expect(footerLogo).toHaveCount(1)
+  // In a footer with columns the logo starts at the column's left edge, like the text under it.
+  await expect(footerLogo).toHaveCSS('object-position', '0% 50%')
   await expect(page.locator('link[rel="icon"]').first()).toHaveAttribute('href', /\/api\/media\//)
   await a11y()
 
@@ -1047,6 +1050,9 @@ test('promotions: every banner kind, the video lock, embeds that load on tap, an
 
   await page.goto('/')
   const promos = page.getByRole('region', { name: 'Promotions' })
+  // An image banner spans the page column; it used to shrink to the width of its message.
+  const band = (await promos.getByRole('list', { name: 'Promotions' }).boundingBox())!
+  expect(band.width).toBeGreaterThan(Math.min(page.viewportSize()!.width, 1152) - 40)
   for (const text of [
     `Eid ${id}`,
     `Puja ${id}`,
