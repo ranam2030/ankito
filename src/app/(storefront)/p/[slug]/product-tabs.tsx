@@ -3,12 +3,12 @@ import type { ProductContent } from '@/modules/catalog'
 import { Icon } from '@/ui/icon'
 
 const Tab = ({ title, open, children }: { title: string; open?: boolean; children: ReactNode }) => (
-  <details open={open} className="group border-b border-line py-3">
-    <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between font-semibold [&::-webkit-details-marker]:hidden">
+  <details open={open} className="group border-b border-line py-2">
+    <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between text-xs font-semibold uppercase tracking-[0.14em] [&::-webkit-details-marker]:hidden">
       {title}
       <Icon name="chevronRight" size={18} className="rotate-90 transition group-open:-rotate-90" />
     </summary>
-    <div className="pt-2 text-sm">{children}</div>
+    <div className="pb-3 pt-1 text-sm leading-relaxed">{children}</div>
   </details>
 )
 

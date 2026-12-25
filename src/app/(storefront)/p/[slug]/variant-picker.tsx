@@ -64,13 +64,13 @@ export const VariantPicker = ({
   }
   return (
     <div className="flex flex-col gap-4">
-      <p className="flex items-baseline gap-3 text-2xl font-semibold" data-testid="variant-price">
+      <p className="flex items-baseline gap-3 text-xl" data-testid="variant-price">
         {chosen.price}
         {chosen.compareAt && <s className="text-base font-normal text-muted">{chosen.compareAt}</s>}
       </p>
       {options.map((o) => (
         <fieldset key={o.name} className="flex flex-col gap-2">
-          <legend className="mb-1 text-sm font-semibold">
+          <legend className="mb-2 text-xs font-semibold uppercase tracking-[0.14em]">
             {o.name}: {sel[o.name]}
           </legend>
           <div className="flex flex-wrap gap-2">
@@ -96,9 +96,13 @@ export const VariantPicker = ({
       ))}
       {chosen.stock > 0 ? (
         <div className="flex flex-col gap-2 sm:max-w-sm">
-          <p className="text-sm font-semibold">{labels.inStock}</p>
+          <p className="text-sm text-muted">{labels.inStock}</p>
           <BuyButtons item={chosen.item} qty={1} paths={paths} />
-          <button type="button" onClick={pick} className="min-h-11 text-sm font-semibold underline">
+          <button
+            type="button"
+            onClick={pick}
+            className="min-h-11 text-sm text-muted underline underline-offset-4"
+          >
             {labels.addToList}
           </button>
         </div>

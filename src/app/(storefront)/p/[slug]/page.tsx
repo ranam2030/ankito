@@ -142,7 +142,7 @@ export default async function ProductPage({ params }: Props) {
   // A13: out of stock but taking pre-orders.
   const pre = p.stock <= 0 && v.inStock
   return (
-    <article className="mx-auto grid max-w-6xl gap-8 px-4 py-8 md:grid-cols-2">
+    <article className="mx-auto grid max-w-6xl gap-8 px-4 py-8 md:grid-cols-2 md:gap-x-14 lg:gap-x-20">
       <JsonLd data={jsonLd} />
       <div className="md:col-span-2">
         <Breadcrumbs
@@ -164,7 +164,12 @@ export default async function ProductPage({ params }: Props) {
           items: [{ item_id: p.id, item_name: p.name, price: p.price / 100 }],
         }}
       />
-      <div data-fit={design.gallery.fit} data-thumbs={design.gallery.thumbs}>
+      <div
+        data-fit={design.gallery.fit}
+        data-thumbs={design.gallery.thumbs}
+        // The photos stay in view on a computer while the details scroll past.
+        className="md:sticky md:top-24 md:self-start"
+      >
         <ProductGallery
           name={p.name}
           images={images}
@@ -176,9 +181,9 @@ export default async function ProductPage({ params }: Props) {
           }}
         />
       </div>
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-5">
         <ProductBadges badges={v.badges} className="flex-row" />
-        <h1 className="font-heading text-3xl md:text-4xl">{p.name}</h1>
+        <h1 className="font-heading text-3xl leading-tight md:text-4xl">{p.name}</h1>
         {summary && (
           <a href="#reviews" className="text-sm font-semibold" data-testid="rating">
             <span aria-hidden>★</span>{' '}
@@ -210,11 +215,11 @@ export default async function ProductPage({ params }: Props) {
           />
         ) : (
           <>
-            <p className="flex items-baseline gap-3 text-2xl font-semibold">
+            <p className="flex items-baseline gap-3 text-xl">
               {v.price}
               {v.compareAt && <s className="text-base font-normal text-muted">{v.compareAt}</s>}
             </p>
-            <p className="text-sm font-semibold" data-testid="availability">
+            <p className="text-sm text-muted" data-testid="availability">
               {pre
                 ? `${t('shop.preOrder')} ${p.preOrderNote}`.trim()
                 : v.inStock
@@ -259,7 +264,7 @@ export default async function ProductPage({ params }: Props) {
             labels={{ open: t('shop.sizeChart'), close: t('common.close') }}
           />
         )}
-        <p className="rounded-card bg-soft p-4 text-sm">{t('shop.cod')}</p>
+        <p className="border-y border-line py-4 text-sm text-muted">{t('shop.cod')}</p>
         <TrustStrip trust={business.trust} t={t} place="product" />
         {stickyBuyBar(business, { variants: variants.length, inStock: v.inStock }) && (
           <StickyBuy
@@ -268,20 +273,25 @@ export default async function ProductPage({ params }: Props) {
             labels={{ cart: t('shop.cart'), orderNow: t('shop.orderNow') }}
           />
         )}
-        {on('wishlist') && (
-          <WishButton item={item} labels={{ add: t('wishlist.add'), saved: t('wishlist.saved') }} />
-        )}
-        <Share
-          url={`${base}/p/${p.slug}`}
-          labels={{
-            share: t('shop.share'),
-            facebook: t('shop.shareFacebook'),
-            whatsapp: t('shop.shareWhatsapp'),
-            messenger: t('shop.shareMessenger'),
-            copy: t('shop.copyLink'),
-            copied: t('shop.copied'),
-          }}
-        />
+        <div className="flex flex-wrap items-start gap-x-8">
+          {on('wishlist') && (
+            <WishButton
+              item={item}
+              labels={{ add: t('wishlist.add'), saved: t('wishlist.saved') }}
+            />
+          )}
+          <Share
+            url={`${base}/p/${p.slug}`}
+            labels={{
+              share: t('shop.share'),
+              facebook: t('shop.shareFacebook'),
+              whatsapp: t('shop.shareWhatsapp'),
+              messenger: t('shop.shareMessenger'),
+              copy: t('shop.copyLink'),
+              copied: t('shop.copied'),
+            }}
+          />
+        </div>
         <ProductTabs description={p.description} content={p.content} t={t} />
       </div>
       {recs.together.length > 0 && (
@@ -304,8 +314,11 @@ export default async function ProductPage({ params }: Props) {
         <Reels ctx={await storefront()} productId={p.id} />
       </div>
       {recs.related.length > 0 && (
-        <section aria-labelledby="related" className="flex flex-col gap-4 md:col-span-2">
-          <h2 id="related" className="font-heading text-2xl">
+        <section
+          aria-labelledby="related"
+          className="flex flex-col gap-8 pt-8 md:col-span-2 md:pt-14"
+        >
+          <h2 id="related" className="text-center font-heading text-3xl md:text-4xl">
             {t('shop.related')}
           </h2>
           <ProductGrid products={recs.related} />
