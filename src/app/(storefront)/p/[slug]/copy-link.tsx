@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { Icon } from '@/ui/icon'
 
 export const CopyLink = ({
   url,
@@ -13,10 +14,15 @@ export const CopyLink = ({
   return (
     <button
       type="button"
+      title={labels.copy}
       onClick={() => void navigator.clipboard.writeText(url).then(() => setDone(true))}
-      className="min-h-11 rounded-control border border-line px-3"
+      className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full border border-line px-3 hover:bg-soft"
     >
-      <span aria-live="polite">{done ? labels.copied : labels.copy}</span>
+      <Icon name={done ? 'check' : 'link'} size={18} />
+      {/* The words stay for screen readers; sighted shoppers see them once the link is copied. */}
+      <span aria-live="polite" className={done ? '' : 'sr-only'}>
+        {done ? labels.copied : labels.copy}
+      </span>
     </button>
   )
 }

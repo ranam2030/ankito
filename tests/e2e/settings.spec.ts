@@ -1210,6 +1210,10 @@ test('product page: gallery arrows and thumbnails, fit and thumbnail settings, s
   await a11y()
 
   const share = page.getByRole('group', { name: 'Share' })
+  // One quiet Share button; the ways to share open from it, each an icon with a spoken name.
+  await expect(share.getByRole('link', { name: 'Share on WhatsApp' })).toBeHidden()
+  await share.locator('summary').click()
+  await expect(share.getByRole('link', { name: 'Share on WhatsApp' }).locator('svg')).toBeVisible()
   await expect(share.getByRole('link', { name: 'Share on WhatsApp' })).toHaveAttribute(
     'href',
     new RegExp(`^https://wa\\.me/\\?text=.*${encodeURIComponent(url(two))}$`),
