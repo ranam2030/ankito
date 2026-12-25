@@ -1,5 +1,5 @@
 import { mkdir, readFile, statfs, writeFile } from 'node:fs/promises'
-import { dirname, join, resolve } from 'node:path'
+import { dirname, join, resolve, sep } from 'node:path'
 import type { StoragePort } from '@/modules/media'
 import { DomainError } from '@/modules/shared'
 
@@ -11,7 +11,7 @@ export const createLocalStorage = (root: string, minFreeBytes: number): StorageP
   const base = resolve(root)
   const path = (key: string) => {
     const p = resolve(join(base, key))
-    if (!p.startsWith(`${base}/`)) throw new Error(`storage key escapes root: ${key}`)
+    if (!p.startsWith(base + sep)) throw new Error(`storage key escapes root: ${key}`)
     return p
   }
   return {
