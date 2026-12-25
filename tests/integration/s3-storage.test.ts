@@ -1,3 +1,5 @@
+import { createServer } from 'node:http'
+import type { AddressInfo } from 'node:net'
 import { describe, expect, it } from 'vitest'
 import { createS3Storage } from '@/infrastructure/storage/s3-storage'
 
@@ -13,7 +15,8 @@ describe('S3 storage', () => {
   it('signs path-style PUT/GET requests and maps 404 to a miss', async () => {
     const seen: Request[] = []
     const objects = new Map<string, Uint8Array>()
-    const fetcher = (async (req: Request) => {
+    const fetcher = (async (input: string, init?: RequestInit) => {
+      const req = new Request(input, init)
       seen.push(req)
       const key = new URL(req.url).pathname
       if (req.method === 'PUT')
@@ -29,6 +32,34 @@ describe('S3 storage', () => {
     )
     expect(await s.get('store 1/m/320.webp')).toEqual(new Uint8Array([1, 2, 3]))
     expect(await s.get('nope')).toBeNull()
+  })
+
+  it('sends a photo-sized upload with a Content-Length, as R2 requires', async () => {
+    // A real HTTP hop: a streamed (chunked) body is what R2 answers 411 to. Next's server fetch
+    // re-sends a Request's body as a stream, so the fetcher here does the same.
+    const streaming = ((input: RequestInfo | URL, init?: RequestInit) =>
+      input instanceof Request
+        ? fetch(input.url, {
+            method: input.method,
+            headers: input.headers,
+            body: input.body,
+            duplex: 'half',
+          } as RequestInit)
+        : fetch(input, init)) as typeof fetch
+    const lengths: (string | undefined)[] = []
+    const server = createServer((req, res) => {
+      lengths.push(req.headers['content-length'])
+      req.resume().on('end', () => res.writeHead(req.headers['content-length'] ? 200 : 411).end())
+    })
+    await new Promise<void>((done) => server.listen(0, '127.0.0.1', done))
+    const { port } = server.address() as AddressInfo
+    const s = createS3Storage({ ...config, endpoint: `http://127.0.0.1:${port}` }, streaming)
+    try {
+      await s.put('s/m/1024.webp', new Uint8Array(200_000))
+    } finally {
+      server.close()
+    }
+    expect(lengths).toEqual(['200000'])
   })
 
   it('throws on other failures so uploads report them', async () => {
