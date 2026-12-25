@@ -555,6 +555,11 @@ test('pages: owner adds standard pages, writes a draft, publishes it and it show
   await expect(page.getByRole('heading', { level: 3, name: 'Still unsure?' })).toBeVisible()
   await expect(page.locator('strong', { hasText: 'soft tape' })).toBeVisible()
   await expect(page.getByRole('listitem').filter({ hasText: 'Chest' })).toBeVisible()
+  // Search engines get the first paragraph as the page's description.
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+    'content',
+    'Use a soft tape.',
+  )
   const text = page.getByRole('main')
   await expect(text.getByRole('link', { name: 'WhatsApp' })).toHaveAttribute(
     'href',

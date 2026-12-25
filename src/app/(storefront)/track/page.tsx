@@ -2,7 +2,10 @@ import type { Metadata } from 'next'
 import { storefront } from '../storefront'
 import { TrackForm } from './track-form'
 
-export const metadata: Metadata = { robots: { index: false } }
+export const generateMetadata = async (): Promise<Metadata> => ({
+  title: (await storefront()).t('track.title'),
+  robots: { index: false },
+})
 
 export default async function TrackPage({
   searchParams,

@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import Link from 'next/link'
 import { didYouMean, searchProducts } from '@/modules/catalog'
 import { ProductGrid } from '../product-grid'
@@ -6,6 +7,12 @@ import { storefront } from '../storefront'
 import { TrackOnView } from '../ga'
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> }
+
+// Result lists are endless variations of the same products: keep them out of search engines.
+export const generateMetadata = async (): Promise<Metadata> => ({
+  title: (await storefront()).t('shop.search'),
+  robots: { index: false },
+})
 
 export default async function SearchPage({ searchParams }: Props) {
   const params = await searchParams

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { pageInput, pageTemplates, parseBody, parseInline } from './pages'
+import { pageInput, pageSummary, pageTemplates, parseBody, parseInline } from './pages'
 
 describe('CMS page text (J8)', () => {
   it('reads headings, lists and paragraphs from plain text', () => {
@@ -43,6 +43,14 @@ describe('CMS page text (J8)', () => {
       '[x](http://plain.example)',
     ])
       expect(parseInline(bad).some((r) => 'href' in r)).toBe(false)
+  })
+
+  it('a page is summed up by its first paragraph, as plain words, for search results', () => {
+    expect(pageSummary('## Story\n\nWe sell **bags**, see [all](/c/bags).\n\nMore.')).toBe(
+      'We sell bags, see all.',
+    )
+    expect(pageSummary('x'.repeat(200))).toBe('x'.repeat(159) + '…')
+    expect(pageSummary('## Only a heading\n\n- item')).toBeUndefined()
   })
 
   it('slugs are normalised; templates are valid pages in both languages', () => {

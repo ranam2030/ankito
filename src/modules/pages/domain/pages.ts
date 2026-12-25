@@ -58,6 +58,16 @@ export const parseInline = (text: string): Run[] =>
           : { bold: false, text: s },
     )
 
+/** The first paragraph as plain words (at most 160 characters): what search engines show under the title. */
+export const pageSummary = (body: string) => {
+  const first = parseBody(body).find((b) => b.kind === 'p')
+  if (first?.kind !== 'p') return undefined
+  const text = parseInline(first.text)
+    .map((r) => r.text)
+    .join('')
+  return text.length > 160 ? text.slice(0, 159) + '…' : text
+}
+
 type Template = { slug: string; title: string; body: string }
 
 /** Starter pages an owner can add in one tap and then edit (J8). */

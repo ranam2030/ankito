@@ -1,5 +1,6 @@
 'use client'
 
+import { usePathname } from 'next/navigation'
 import { formatMoney, type MoneyFormat } from '@/modules/shared'
 import { Icon } from '@/ui/icon'
 import { openCart, useCart } from './cart-store'
@@ -17,7 +18,9 @@ export const MiniCart = ({
 }) => {
   const lines = useCart()
   const n = lines.reduce((s, l) => s + l.qty, 0)
-  if (n === 0) return null
+  // At checkout the order summary already shows the cart; the pill would only cover the form.
+  const atCheckout = usePathname() === '/checkout'
+  if (n === 0 || atCheckout) return null
   const total = formatMoney(
     lines.reduce((s, l) => s + l.price * l.qty, 0),
     moneyFormat,

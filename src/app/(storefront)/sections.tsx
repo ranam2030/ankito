@@ -161,12 +161,12 @@ const renderers: Record<SectionId, Render> = {
           {shown.map(({ c, n, image, peek }) => (
             <li
               key={c.id}
-              className="lg:min-w-0 lg:flex-1 lg:transition-[flex-grow] lg:duration-500 lg:ease-out lg:focus-within:flex-[2] lg:hover:flex-[2]"
+              className="max-sm:last:odd:col-span-2 lg:min-w-0 lg:flex-1 lg:transition-[flex-grow] lg:duration-500 lg:ease-out lg:focus-within:flex-[2] lg:hover:flex-[2]"
             >
               {/* The name is written on the photo, over a dark fade, so each tile reads as a poster. */}
               <Link
                 href={`/c/${c.slug}`}
-                className="group relative block aspect-[4/5] overflow-hidden rounded-card bg-neutral-800 text-white transition-transform active:scale-[0.97] lg:aspect-auto lg:h-[30rem]"
+                className="group relative block aspect-[4/5] overflow-hidden max-sm:[li:last-child:nth-child(odd)>&]:aspect-[8/5] rounded-card bg-neutral-800 text-white transition-transform active:scale-[0.97] lg:aspect-auto lg:h-[30rem]"
               >
                 <span className="absolute inset-0 transition-transform duration-500 group-hover:scale-[1.07]">
                   {image && <ProductImage image={image} sizes="(min-width: 640px) 33vw, 50vw" />}

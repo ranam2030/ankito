@@ -998,6 +998,13 @@ test('mini-cart: a count and total pill appears with items and reopens the cart'
   await a11y()
   await pill.getByRole('button').click()
   await expect(drawer(page)).toBeVisible()
+  // At checkout the summary shows the cart, so the pill steps aside and the page is named.
+  await page.goto('/checkout')
+  await expect(page).toHaveTitle(/Checkout/)
+  await expect(page.getByTestId('checkout-total')).toBeVisible()
+  await expect(pill).toHaveCount(0)
+  await page.goBack()
+  await pill.getByRole('button').click()
   await drawer(page).getByRole('button', { name: 'Remove' }).click()
   await expect(pill).toHaveCount(0)
 })

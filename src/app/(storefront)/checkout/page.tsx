@@ -5,7 +5,10 @@ import { TrackOnView } from '../ga'
 import { CheckoutForm } from './checkout-form'
 import { checkoutProps } from './checkout-props'
 
-export const metadata: Metadata = { robots: { index: false } }
+export const generateMetadata = async (): Promise<Metadata> => ({
+  title: (await storefront()).t('checkout.title'),
+  robots: { index: false },
+})
 
 export default async function CheckoutPage() {
   const [{ business, t }, props] = await Promise.all([storefront(), checkoutProps()])

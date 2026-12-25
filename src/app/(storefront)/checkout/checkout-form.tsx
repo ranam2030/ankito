@@ -516,7 +516,7 @@ export const CheckoutForm = ({
             <li key={l.id} className="flex flex-col gap-1 border-b border-line pb-2">
               <span className="flex justify-between gap-2">
                 <span>{l.name}</span>
-                <span>{money(l.price * l.qty)}</span>
+                <span className="shrink-0 whitespace-nowrap">{money(l.price * l.qty)}</span>
               </span>
               {/* C18: change the order without leaving checkout. */}
               <span

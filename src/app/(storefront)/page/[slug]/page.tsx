@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { pageSummary } from '@/modules/pages'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { Breadcrumbs } from '../../breadcrumbs'
@@ -13,9 +14,14 @@ const page = async (slug: string) => {
   return (await pages.get(store.id, slug)) ?? notFound()
 }
 
-export const generateMetadata = async ({ params }: Props): Promise<Metadata> => ({
-  title: (await page((await params).slug)).title,
-})
+export const generateMetadata = async ({ params }: Props): Promise<Metadata> => {
+  const p = await page((await params).slug)
+  return {
+    title: p.title,
+    description: pageSummary(p.body),
+    alternates: { canonical: `/page/${p.slug}` },
+  }
+}
 
 export default async function CmsPage({ params }: Props) {
   const p = await page((await params).slug)
