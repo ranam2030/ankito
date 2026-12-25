@@ -8,6 +8,7 @@ import {
   bdDistricts,
   detectZone,
   freeShipping,
+  zoneOf,
   type AddressRule,
   type FreeShippingRule,
 } from '@/modules/orders/client'
@@ -27,6 +28,7 @@ import {
   voiceFill,
   type Quote,
 } from './actions'
+import { PlaceSelects } from './place-selects'
 
 // C1: this browser's own copy of what was typed (the shop's copy is the server draft).
 const KEPT = 'rlc-checkout'
@@ -163,13 +165,18 @@ export const CheckoutForm = ({
         labels={{ speak, listening: L.voiceListening! }}
       />
     )
+  // Heard or located text goes into typed fields; a district or thana list stays the shopper's pick.
+  const fill = (found: Record<string, string>) => {
+    for (const [id, v] of Object.entries(found))
+      if (document.getElementById(id) instanceof HTMLInputElement) fillField(id, v)
+  }
   // A spoken address also names the area and district: the AI splits it into those fields.
   const hearAddress = (said: string) => {
     setVoiceNote(L.voiceWorking!)
     start(async () => {
       const r = await voiceFill(`address: ${said}`)
       if ('error' in r) return setVoiceNote(r.error)
-      for (const [id, v] of Object.entries(r)) fillField(id, v)
+      fill(r)
       setVoiceNote(L.voiceFilled!)
     })
   }
@@ -189,7 +196,7 @@ export const CheckoutForm = ({
         // The spot's district, thana and street go into the form for the shopper to check.
         start(async () => {
           const place = await placeAt(at.lat, at.lng)
-          for (const [id, v] of Object.entries(place)) fillField(id, v)
+          fill(place)
           setPlaced(Object.values(place).some(Boolean))
         })
       },
@@ -203,11 +210,15 @@ export const CheckoutForm = ({
     const data = new FormData(form)
     // Only address typing re-guesses, so a zone the shopper picked stays picked.
     if (['district', 'area', 'address'].includes((e.target as HTMLInputElement).name)) {
-      const z = detectZone(
-        ['district', 'area', 'address'].map((k) => data.get(k)).join(' '),
-        address,
-        zones.map((z) => z.id),
-      )
+      const ids = zones.map((z) => z.id)
+      const z =
+        address.mode === 'dropdown'
+          ? zoneOf(String(data.get('district')), String(data.get('area') ?? ''), address, ids)
+          : detectZone(
+              ['district', 'area', 'address'].map((k) => data.get(k)).join(' '),
+              address,
+              ids,
+            )
       setDetected(z)
       if (z) setZoneId(z)
     }
@@ -361,18 +372,24 @@ export const CheckoutForm = ({
                   : locFailed && L.locationFailed}
             </p>
           </div>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Input
-              id="district"
-              data-kept
-              label={L.district}
-              required
-              minLength={2}
-              list={address.mode === 'picker' ? 'bd-districts' : undefined}
-            />
-            <Input id="area" data-kept label={L.area} required minLength={2} />
-          </div>
-          <p className="text-xs text-muted">{L.thanaHint}</p>
+          {address.mode === 'dropdown' ? (
+            <PlaceSelects labels={L} />
+          ) : (
+            <>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Input
+                  id="district"
+                  data-kept
+                  label={L.district}
+                  required
+                  minLength={2}
+                  list={address.mode === 'picker' ? 'bd-districts' : undefined}
+                />
+                <Input id="area" data-kept label={L.area} required minLength={2} />
+              </div>
+              <p className="text-xs text-muted">{L.thanaHint}</p>
+            </>
+          )}
           {address.mode === 'picker' && (
             <datalist id="bd-districts">
               {bdDistricts
@@ -429,22 +446,25 @@ export const CheckoutForm = ({
               {L.zoneDetected!.replace('{{zone}}', zones.find((z) => z.id === detected)!.label)}
             </p>
           )}
-          {zones.map((z) => (
-            <label
-              key={z.id}
-              className="flex min-h-11 items-center gap-3 rounded-control border border-line px-3"
-            >
-              <input
-                type="radio"
-                name="zoneId"
-                value={z.id}
-                checked={z.id === zoneId}
-                onChange={() => setZoneId(z.id)}
-              />
-              <span className="flex-1">{z.label}</span>
-              <span className="font-semibold">{money(z.charge)}</span>
-            </label>
-          ))}
+          {/* Picked from the lists, the place decides the zone: only that one is offered. */}
+          {zones
+            .filter((z) => !(address.mode === 'dropdown' && detected) || z.id === zoneId)
+            .map((z) => (
+              <label
+                key={z.id}
+                className="flex min-h-11 items-center gap-3 rounded-control border border-line px-3"
+              >
+                <input
+                  type="radio"
+                  name="zoneId"
+                  value={z.id}
+                  checked={z.id === zoneId}
+                  onChange={() => setZoneId(z.id)}
+                />
+                <span className="flex-1">{z.label}</span>
+                <span className="font-semibold">{money(z.charge)}</span>
+              </label>
+            ))}
         </Section>
         {credits && (
           <Section title={L.credits}>

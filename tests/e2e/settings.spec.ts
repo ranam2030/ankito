@@ -1796,6 +1796,72 @@ test('district list at checkout and zones by district (C4, C17)', async ({ page,
   await setup('Free text', 'Same as every other district')
 })
 
+test('district and thana lists at checkout decide the delivery zone', async ({
+  page,
+  a11y,
+  context,
+}) => {
+  const name = `Picked ${uid()}`
+  await signedIn(page)
+  const mode = async (label: string) => {
+    await page.goto('/admin/store')
+    await page.getByLabel('How shoppers type the district').selectOption({ label })
+    await page.getByRole('button', { name: 'Save' }).click()
+    await saved(page)
+  }
+  await mode('Dropdowns: district, then thana (sets the delivery charge)')
+  await createProduct(page, { name, price: '200', stock: '5' })
+  await page.goto(`/p/${slug(name)}`)
+  await page.getByRole('button', { name: 'Add to cart' }).click()
+  await page.goto('/checkout')
+  const district = page.getByLabel('District')
+  const thana = page.getByLabel('Area / Thana')
+  const zone = page.locator('input[name="zoneId"]')
+  // Nothing picked yet: the thana list waits for a district and every zone is on offer.
+  await expect(thana).toBeDisabled()
+  await expect(thana.locator('option')).toHaveText(['Select district first'])
+  await expect(district.locator('option').nth(1)).toHaveText('Dhaka (ঢাকা)')
+  await expect(district.locator('option')).toHaveCount(65)
+  await expect(zone).toHaveCount(2)
+
+  await district.selectOption('Dhaka')
+  await expect(page.getByTestId('zone-detected')).toHaveText('Delivery area found: Inside Dhaka')
+  await expect(zone).toHaveCount(1)
+  await expect(zone).toHaveValue('inside-dhaka')
+  await expect(thana.locator('option').first()).toHaveText('Select thana / upazila')
+  // A Dhaka upazila outside the city is charged like any other district.
+  await thana.selectOption('Savar')
+  await expect(zone).toHaveValue('outside-dhaka')
+  await thana.selectOption('Gulshan')
+  await expect(zone).toHaveValue('inside-dhaka')
+  // Another district starts the thana list over.
+  await district.selectOption('Khulna')
+  await expect(thana).toHaveValue('')
+  await expect(page.getByTestId('zone-detected')).toHaveText('Delivery area found: Outside Dhaka')
+  await thana.selectOption('Dumuria')
+  await a11y()
+
+  // A shared location fills the street only; the picked district and thana stay.
+  await context.grantPermissions(['geolocation'])
+  await context.setGeolocation({ latitude: 23.8103, longitude: 90.4125, accuracy: 8 })
+  await page.getByRole('button', { name: 'Use my location to fill the address' }).click()
+  await expect(page.locator('#address')).toHaveValue('12 Road 5, Jigatola')
+  await expect(district).toHaveValue('Khulna')
+  await expect(thana).toHaveValue('Dumuria')
+  await expect(zone).toHaveValue('outside-dhaka')
+
+  await page.getByLabel('Full name').fill('Rahim Uddin')
+  await page.getByLabel('Phone number').fill('01712345678')
+  await page.getByRole('button', { name: 'Place order' }).click()
+  await page.waitForURL(/\/order\/\d+$/)
+  const no = (await page.getByTestId('order-no').textContent())!.replace('#', '')
+  await page.goto(`/admin/orders?q=${no}`)
+  await page.getByRole('link', { name: new RegExp(`#${no}`) }).click()
+  await expect(page.getByRole('main')).toContainText('Dumuria')
+  await expect(page.getByRole('main')).toContainText('Khulna')
+  await mode('Free text')
+})
+
 test('thank-you page: owner texts, colour and buttons; the placing browser sees its order (C10)', async ({
   page,
   a11y,

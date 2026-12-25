@@ -144,7 +144,7 @@ export default async function StorePage() {
                 defaultValue={business.address.mode}
                 className="min-h-11 rounded-control border border-line bg-surface px-3"
               >
-                {(['text', 'picker'] as const).map((v) => (
+                {(['text', 'picker', 'dropdown'] as const).map((v) => (
                   <option key={v} value={v}>
                     {t(`store.address_${v}`)}
                   </option>

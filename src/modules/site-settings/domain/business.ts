@@ -82,7 +82,7 @@ export const businessSchema = z.object({
   // C4/C17: how the address is typed, and which delivery zone each district means.
   address: z
     .object({
-      mode: z.enum(['text', 'picker']).default('text'),
+      mode: z.enum(['text', 'picker', 'dropdown']).default('text'),
       districtZones: z
         .record(z.string().max(40), z.string().max(60))
         .default({ Dhaka: 'inside-dhaka' }),

@@ -1,3 +1,5 @@
+import { outskirts } from './thanas'
+
 /** The 64 districts of Bangladesh: English (the stored key), Bangla, and older spellings. */
 export const bdDistricts: { en: string; bn: string; aka?: string[] }[] = [
   { en: 'Bagerhat', bn: 'বাগেরহাট' },
@@ -86,7 +88,7 @@ export const detectDistrict = (text: string): string | null => {
 }
 
 export type AddressRule = {
-  mode: 'text' | 'picker'
+  mode: 'text' | 'picker' | 'dropdown'
   /** District (English name) → delivery zone id. */
   districtZones: Record<string, string>
   /** Zone for any other district; '' = don't guess. */
@@ -98,5 +100,18 @@ export const detectZone = (text: string, rule: AddressRule, zoneIds: string[]): 
   const d = detectDistrict(text)
   if (!d) return null
   const z = rule.districtZones[d] ?? rule.otherZone
+  return zoneIds.includes(z) ? z : null
+}
+
+/** The zone of a district and thana picked from the lists; nothing until a district is picked. */
+export const zoneOf = (
+  district: string,
+  thana: string,
+  rule: AddressRule,
+  zoneIds: string[],
+): string | null => {
+  if (!district) return null
+  const own = outskirts[district]?.includes(thana) ? undefined : rule.districtZones[district]
+  const z = own ?? rule.otherZone
   return zoneIds.includes(z) ? z : null
 }
