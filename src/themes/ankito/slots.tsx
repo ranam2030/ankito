@@ -70,7 +70,7 @@ export const ProductCard: Slots['ProductCard'] = ({ product, action, labels }) =
       href={`/p/${product.slug}`}
       aria-hidden
       tabIndex={-1}
-      className="relative z-10 block overflow-hidden rounded-card"
+      className="relative z-10 block overflow-hidden rounded-card transition duration-300 group-hover:-translate-y-1.5 group-hover:shadow-xl"
     >
       <span className="rlc-media relative flex aspect-square items-center justify-center bg-soft font-heading text-5xl text-muted">
         {product.image ? (
@@ -84,13 +84,13 @@ export const ProductCard: Slots['ProductCard'] = ({ product, action, labels }) =
     <div className="flex flex-1 flex-col gap-1.5 pt-4">
       <Link
         href={`/p/${product.slug}`}
-        className="after:absolute after:inset-0 text-sm leading-snug group-hover:underline"
+        className="after:absolute after:inset-0 font-semibold leading-snug group-hover:underline"
       >
         {product.name}
       </Link>
       <CardRating rating={product.rating} />
       <p className="flex items-baseline gap-2">
-        <span className="text-sm font-semibold">{product.price}</span>
+        <span className="text-lg font-semibold">{product.price}</span>
         {product.compareAt && <s className="text-sm text-muted">{product.compareAt}</s>}
       </p>
       <div className="mt-auto pt-1">

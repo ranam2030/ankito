@@ -21,7 +21,8 @@ type Ctx = Awaited<ReturnType<typeof storefront>>
 type Render = (p: { ctx: Ctx; settings: Record<string, unknown> }) => ReactNode | Promise<ReactNode>
 const wrap = 'mx-auto flex w-full max-w-6xl flex-col gap-4 px-4'
 // The home page's main headings sit centred, with room to breathe.
-const title = 'text-center font-heading text-3xl md:text-4xl'
+const title =
+  'text-center font-heading text-4xl after:mx-auto after:mt-4 after:block after:h-1 after:w-14 after:rounded-full after:bg-button md:text-5xl'
 const more =
   'text-xs font-semibold uppercase tracking-[0.14em] underline decoration-line underline-offset-8'
 
@@ -160,17 +161,33 @@ const renderers: Record<SectionId, Render> = {
         >
           {shown.map(({ c, n, image }) => (
             <li key={c.id}>
-              <Link href={`/c/${c.slug}`} className="group flex flex-col gap-4">
-                <span className="relative block aspect-[4/5] overflow-hidden rounded-card bg-soft">
-                  <span className="absolute inset-0 transition-transform duration-500 group-hover:scale-[1.04]">
-                    {image && <ProductImage image={image} sizes="(min-width: 640px) 33vw, 50vw" />}
-                  </span>
+              {/* The name is written on the photo, over a dark fade, so each tile reads as a poster. */}
+              <Link
+                href={`/c/${c.slug}`}
+                className="group relative block aspect-[4/5] overflow-hidden rounded-card bg-neutral-800 text-white"
+              >
+                <span className="absolute inset-0 transition-transform duration-500 group-hover:scale-[1.07]">
+                  {image && <ProductImage image={image} sizes="(min-width: 640px) 33vw, 50vw" />}
                 </span>
-                <span className="text-center">
-                  <span className="block text-sm font-semibold uppercase tracking-[0.14em] group-hover:underline">
-                    {c.name}
+                <span
+                  aria-hidden
+                  className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent"
+                />
+                <span className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-4 md:p-6">
+                  <span>
+                    <span className="block font-heading text-xl leading-tight md:text-3xl">
+                      {c.name}
+                    </span>
+                    <span className="mt-1.5 block text-xs font-semibold uppercase tracking-[0.14em]">
+                      {t('home.items', { n })}
+                    </span>
                   </span>
-                  <span className="mt-1 block text-xs text-muted">{t('home.items', { n })}</span>
+                  <span
+                    aria-hidden
+                    className="hidden size-11 shrink-0 items-center justify-center rounded-full bg-white text-lg text-neutral-900 transition-transform duration-300 group-hover:-rotate-45 md:inline-flex"
+                  >
+                    →
+                  </span>
                 </span>
               </Link>
             </li>
@@ -183,9 +200,12 @@ const renderers: Record<SectionId, Render> = {
     )
   },
   'product-grid': async ({ ctx: { catalog, store, t } }) => (
-    <section id="products" className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 md:gap-10">
-      <h2 className={title}>{t('shop.products')}</h2>
-      <ProductGrid products={await catalog.listProducts(store.id, { status: 'active' })} />
+    // A tinted band from edge to edge sets the products apart from the sections around them.
+    <section id="products" className="bg-soft py-14 md:py-20">
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 md:gap-12">
+        <h2 className={title}>{t('shop.products')}</h2>
+        <ProductGrid products={await catalog.listProducts(store.id, { status: 'active' })} />
+      </div>
     </section>
   ),
   // B5: a row per top category that has products, each with "Shop X →".
@@ -270,25 +290,38 @@ const renderers: Record<SectionId, Render> = {
       </ul>
     </section>
   ),
-  promises: ({ ctx: { business, money, t } }) => (
-    <section aria-label={t('home.promises')} className="border-y border-line">
-      <ul className="mx-auto grid w-full max-w-6xl gap-8 px-4 py-10 text-center md:grid-cols-3 md:py-12">
-        {[
-          {
-            head: t('shop.delivery'),
-            body: business.deliveryZones.map((z) => `${z.label} ${money(z.charge)}`).join(' · '),
-          },
-          { head: t('home.promiseCod'), body: t('home.promiseCodBody') },
-          { head: t('home.promiseHelp'), body: t('home.promiseHelpBody') },
-        ].map((p) => (
-          <li key={p.head} className="flex flex-col gap-2">
-            <span className="font-heading text-xl">{p.head}</span>
-            <span className="text-sm text-muted">{p.body}</span>
-          </li>
-        ))}
-      </ul>
-    </section>
-  ),
+  // A ticker: the promises run across a dark strip, tucked under the hero when it follows one.
+  promises: ({ ctx: { business, money, t } }) => {
+    const row = 'flex min-w-[100vw] shrink-0 items-center justify-around gap-10 px-5'
+    const items = [
+      {
+        head: t('shop.delivery'),
+        body: business.deliveryZones.map((z) => `${z.label} ${money(z.charge)}`).join(' · '),
+      },
+      { head: t('home.promiseCod'), body: t('home.promiseCodBody') },
+      { head: t('home.promiseHelp'), body: t('home.promiseHelpBody') },
+    ].map((p) => (
+      <li key={p.head} className="flex items-baseline gap-3 whitespace-nowrap text-sm">
+        <span aria-hidden>✦</span>
+        <span className="font-semibold uppercase tracking-[0.14em]">{p.head}</span>
+        <span>{p.body}</span>
+      </li>
+    ))
+    return (
+      <section
+        aria-label={t('home.promises')}
+        className="rlc-ticker overflow-hidden bg-text py-4 text-bg [.rlc-slider+&]:-mt-14 md:[.rlc-slider+&]:-mt-24"
+      >
+        <div className="rlc-ticker-track flex w-max">
+          <ul className={row}>{items}</ul>
+          {/* The same row again, so the strip loops without a gap; read out once only. */}
+          <ul aria-hidden className={row}>
+            {items}
+          </ul>
+        </div>
+      </section>
+    )
+  },
   'trust-strip': ({ ctx: { business, t } }) => (
     <div className={wrap}>
       <TrustStrip trust={business.trust} t={t} place="home" />

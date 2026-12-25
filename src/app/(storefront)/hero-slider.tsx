@@ -57,10 +57,10 @@ export const HeroSlider = ({
           </div>
         ))}
       </div>
-      {/* A single poster is a still hero: nothing to page through. */}
+      {/* A single poster is a still hero: nothing to page through. The dots sit on the slide's colour block. */}
       <div
         data-count={n}
-        className="mt-3 flex items-center justify-center gap-2 data-[count='1']:hidden"
+        className="absolute inset-x-0 bottom-1 flex items-center justify-center text-button-text data-[count='1']:hidden md:right-1/2"
       >
         <button
           type="button"
@@ -79,7 +79,7 @@ export const HeroSlider = ({
             aria-current={i === active ? 'true' : undefined}
             className="group inline-flex size-11 items-center justify-center"
           >
-            <span className="size-2.5 rounded-full bg-line group-aria-[current]:bg-accent" />
+            <span className="h-2 w-2 rounded-full bg-current opacity-50 transition-all group-aria-[current]:w-7 group-aria-[current]:opacity-100" />
           </button>
         ))}
         <button

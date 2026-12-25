@@ -293,6 +293,57 @@ dialog::backdrop {
   }
 }
 
+/* Home ticker: two copies of the row slide left by one copy, so the loop has no seam. */
+.rlc-ticker-track {
+  animation: rlc-ticker 28s linear infinite;
+}
+.rlc-ticker:hover .rlc-ticker-track {
+  animation-play-state: paused;
+}
+@keyframes rlc-ticker {
+  to {
+    transform: translateX(-50%);
+  }
+}
+/* The hero photo is cut in at a slant beside the copy, and drifts closer while its slide shows. */
+@media (min-width: 768px) {
+  .rlc-hero-photo {
+    clip-path: polygon(14% 0, 100% 0, 100% 100%, 0 100%);
+  }
+}
+.rlc-slide[aria-hidden='false'] .rlc-hero-photo img {
+  animation: rlc-drift 14s ease-out both;
+}
+@keyframes rlc-drift {
+  from {
+    transform: scale(1.12);
+  }
+}
+/* An image banner with neither words nor a button shows the bare photo. */
+.rlc-banner-copy:not(:has(p:not(:empty), a)) {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rlc-ticker-track {
+    animation: none;
+    width: auto;
+  }
+  .rlc-ticker ul {
+    min-width: 0;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .rlc-ticker li {
+    white-space: normal;
+  }
+  .rlc-ticker ul[aria-hidden] {
+    display: none;
+  }
+  .rlc-slide .rlc-hero-photo img {
+    animation: none;
+  }
+}
+
 /* B3 hero slider: slides sit on top of each other; the active one is shown. */
 .rlc-slider[data-effect='slide'] .rlc-slide {
   transform: translateX(calc(var(--offset) * 100%));

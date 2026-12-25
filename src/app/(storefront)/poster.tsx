@@ -4,13 +4,30 @@ import { ProductImage } from '@/ui/product-image'
 
 type PosterData = Extract<BannerData, { kind: 'poster' }>
 
-export const Cta = ({ href, label }: { href: string; label: string }) =>
+const tones = {
+  button: 'bg-button text-button-text',
+  // Over a photo or a colour block: a white pill reads on anything.
+  light: 'bg-white text-neutral-900',
+}
+
+export const Cta = ({
+  href,
+  label,
+  tone = 'button',
+}: {
+  href: string
+  label: string
+  tone?: keyof typeof tones
+}) =>
   label && (
     <Link
       href={href || '/'}
-      className="inline-flex min-h-12 w-fit items-center rounded-control bg-button px-8 text-sm font-semibold uppercase tracking-[0.14em] text-button-text"
+      className={`group/cta inline-flex min-h-12 w-fit items-center gap-3 rounded-control px-8 text-sm font-semibold uppercase tracking-[0.14em] ${tones[tone]}`}
     >
       {label}
+      <span aria-hidden className="transition-transform group-hover/cta:translate-x-1.5">
+        →
+      </span>
     </Link>
   )
 
@@ -36,12 +53,12 @@ export const Poster = ({ d, priority = false }: { d: PosterData; priority?: bool
 )
 
 /**
- * The home hero slide: an edge-to-edge split, copy on the left over a soft wash, the photo
- * filling the right half (photo on top on phones).
+ * The home hero slide: an edge-to-edge colour block in the shop's button colour with the
+ * headline large on it, the photo cut in at a slant on the right (photo on top on phones).
  */
 export const HeroPoster = ({ d, priority = false }: { d: PosterData; priority?: boolean }) => (
-  <div className="grid h-full grid-rows-[minmax(0,1fr)_auto] bg-soft md:grid-cols-2 md:grid-rows-1 md:items-center">
-    <div className="relative overflow-hidden md:order-last md:h-full">
+  <div className="grid h-full grid-rows-[minmax(0,1fr)_auto] bg-button text-button-text md:grid-cols-2 md:grid-rows-1 md:items-center">
+    <div className="rlc-hero-photo relative overflow-hidden md:order-last md:h-full">
       {d.imageId ? (
         <ProductImage
           image={{ src: `/api/media/${d.imageId}`, color: d.background }}
@@ -52,10 +69,13 @@ export const HeroPoster = ({ d, priority = false }: { d: PosterData; priority?: 
         <span aria-hidden className="absolute inset-0" style={{ backgroundColor: d.background }} />
       )}
     </div>
-    <div className="flex flex-col items-center gap-4 px-6 py-8 text-center md:mx-auto md:max-w-xl md:items-start md:gap-6 md:px-12 md:py-10 md:text-left">
-      <p className="font-heading text-4xl leading-[1.1] md:text-5xl lg:text-6xl">{d.headline}</p>
-      <p className="max-w-md text-base text-muted md:text-lg">{d.sub}</p>
-      <Cta href={d.href} label={d.cta} />
+    {/* Room under the copy for the slider's dots, which sit on this block. */}
+    <div className="flex flex-col items-center gap-4 px-6 pb-16 pt-8 text-center md:mx-auto md:max-w-xl md:items-start md:gap-6 md:px-12 md:py-16 md:text-left">
+      <p className="font-heading text-4xl leading-[1.05] md:text-5xl lg:text-6xl xl:text-7xl">
+        {d.headline}
+      </p>
+      <p className="max-w-md text-base md:text-lg">{d.sub}</p>
+      <Cta href={d.href} label={d.cta} tone="light" />
     </div>
   </div>
 )

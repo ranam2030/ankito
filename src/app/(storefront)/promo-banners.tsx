@@ -48,11 +48,12 @@ export const PromoBanners = async () => {
         )
       case 'images':
         return (
-          <div className="flex flex-col items-center gap-5 text-center">
+          // The words sit on the photos, over a dark wash; a banner with no words stays a plain photo.
+          <div className="relative overflow-hidden rounded-card bg-neutral-800 text-white">
             <ul
               // Focusable so keyboard users can scroll the slideshow.
               tabIndex={0}
-              className="flex w-full snap-x snap-mandatory overflow-x-auto rounded-card outline-accent"
+              className="flex w-full snap-x snap-mandatory overflow-x-auto outline-accent"
               aria-label={t('promotions.title')}
             >
               {d.mediaIds.map((id) => (
@@ -67,8 +68,14 @@ export const PromoBanners = async () => {
                 </li>
               ))}
             </ul>
-            <p className="font-heading text-3xl md:text-4xl">{d.message}</p>
-            <Cta href={d.href} label={d.cta} />
+            <div className="rlc-banner-copy pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-6 bg-black/45 p-6 text-center">
+              <p className="font-heading text-4xl leading-tight empty:hidden md:text-6xl">
+                {d.message}
+              </p>
+              <span className="pointer-events-auto empty:hidden">
+                <Cta href={d.href} label={d.cta} tone="light" />
+              </span>
+            </div>
           </div>
         )
       case 'poster':
