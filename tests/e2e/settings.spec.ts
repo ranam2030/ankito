@@ -208,6 +208,8 @@ test('design editor previews live, warns on low contrast and publishes', async (
   await page.goto('/')
   const footer = page.getByRole('contentinfo')
   await expect(footer).toHaveAttribute('data-footer', 'centered')
+  // The logo is narrower than its column: centring the column alone left it at the left edge.
+  await expect(footer.locator('.rlc-footer-grid > *').first()).toHaveCSS('align-items', 'center')
   await expect(footer.getByRole('navigation')).toHaveCount(0)
   await expect(page.getByTestId('footer-payments')).toHaveCount(0)
   await page.goto('/search?q=')

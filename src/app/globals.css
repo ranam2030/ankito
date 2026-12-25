@@ -216,6 +216,10 @@ dialog::backdrop {
   justify-items: center;
   text-align: center;
 }
+/* text-align does not move a logo narrower than its column: centre the column's items too. */
+[data-footer='centered'] .rlc-footer-grid > * {
+  align-items: center;
+}
 [data-footer='minimal'] .rlc-footer-grid {
   display: none;
 }
