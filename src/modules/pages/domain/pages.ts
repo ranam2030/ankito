@@ -32,13 +32,30 @@ export const parseBody = (body: string): Block[] =>
       return { kind: 'p', text: lines.join(' ') }
     })
 
-/** `**bold**` runs; everything else is literal text (never HTML). */
-export const parseInline = (text: string) =>
+export type Run = { bold: boolean; text: string; href?: string }
+
+const BOLD = String.raw`\*\*[^*]+\*\*`
+// Only addresses that cannot run script: this site's own paths, https, phone and mail.
+const LINK = String.raw`\[[^\]]+\]\((?:\/(?!\/)|https:\/\/|tel:|mailto:)[^)\s]*\)`
+const token = new RegExp(`(${BOLD}|${LINK})`)
+const bold = new RegExp(`^${BOLD}$`)
+const link = new RegExp(`^${LINK}$`)
+
+/** `**bold**` runs and `[text](address)` links; everything else is literal text (never HTML). */
+export const parseInline = (text: string): Run[] =>
   text
-    .split(/(\*\*[^*]+\*\*)/)
+    .split(token)
     .filter(Boolean)
     .map((s) =>
-      /^\*\*[^*]+\*\*$/.test(s) ? { bold: true, text: s.slice(2, -2) } : { bold: false, text: s },
+      bold.test(s)
+        ? { bold: true, text: s.slice(2, -2) }
+        : link.test(s)
+          ? {
+              bold: false,
+              text: s.slice(1, s.indexOf('](')),
+              href: s.slice(s.indexOf('](') + 2, -1),
+            }
+          : { bold: false, text: s },
     )
 
 type Template = { slug: string; title: string; body: string }

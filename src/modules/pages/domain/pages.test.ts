@@ -20,6 +20,31 @@ describe('CMS page text (J8)', () => {
     ])
   })
 
+  it('links open only safe addresses; anything else stays as typed', () => {
+    expect(
+      parseInline('Ask on [WhatsApp](https://wa.me/1), see [delivery](/page/delivery) **now**'),
+    ).toEqual([
+      { bold: false, text: 'Ask on ' },
+      { bold: false, text: 'WhatsApp', href: 'https://wa.me/1' },
+      { bold: false, text: ', see ' },
+      { bold: false, text: 'delivery', href: '/page/delivery' },
+      { bold: false, text: ' ' },
+      { bold: true, text: 'now' },
+    ])
+    expect(parseInline('**[all](/a) bold**')).toEqual([{ bold: true, text: '[all](/a) bold' }])
+    expect(parseInline('[call](tel:+8801) [mail](mailto:a@b.co)').map((r) => r.href)).toEqual([
+      'tel:+8801',
+      undefined,
+      'mailto:a@b.co',
+    ])
+    for (const bad of [
+      '[x](javascript:alert(1))',
+      '[x](//evil.example)',
+      '[x](http://plain.example)',
+    ])
+      expect(parseInline(bad).some((r) => 'href' in r)).toBe(false)
+  })
+
   it('slugs are normalised; templates are valid pages in both languages', () => {
     const base = { title: 'A', body: '', published: true, inFooter: false }
     expect(pageInput.parse({ ...base, slug: ' About-Us ' }).slug).toBe('about-us')

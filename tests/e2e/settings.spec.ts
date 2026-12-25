@@ -531,7 +531,9 @@ test('pages: owner adds standard pages, writes a draft, publishes it and it show
   await page.getByLabel('Web address').fill('size-guide')
   await page
     .getByLabel('Text')
-    .fill('## Measure\n\nUse a **soft tape**.\n\n- Chest\n- Length\n\n### Still unsure?\n\nAsk us.')
+    .fill(
+      '## Measure\n\nUse a **soft tape**.\n\n- Chest\n- Length\n\n### Still unsure?\n\nAsk us on [WhatsApp](https://wa.me/8801700000000) or read [about us](/page/about). [x](javascript:void)',
+    )
   await page.getByLabel('Show on the shop').uncheck()
   await page.getByRole('button', { name: 'Save' }).click()
   await expect(page.getByTestId('page-size-guide')).toContainText('Draft')
@@ -553,7 +555,21 @@ test('pages: owner adds standard pages, writes a draft, publishes it and it show
   await expect(page.getByRole('heading', { level: 3, name: 'Still unsure?' })).toBeVisible()
   await expect(page.locator('strong', { hasText: 'soft tape' })).toBeVisible()
   await expect(page.getByRole('listitem').filter({ hasText: 'Chest' })).toBeVisible()
+  const text = page.getByRole('main')
+  await expect(text.getByRole('link', { name: 'WhatsApp' })).toHaveAttribute(
+    'href',
+    'https://wa.me/8801700000000',
+  )
+  await expect(text.getByText('[x](javascript:void)')).toBeVisible()
+  const menu = page.getByRole('navigation', { name: 'Help & information' })
+  await expect(menu.getByRole('link', { name: 'Size guide' })).toHaveAttribute(
+    'aria-current',
+    'page',
+  )
   await a11y()
+  await text.getByRole('link', { name: 'about us', exact: true }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'About us' })).toBeVisible()
+  await expect(menu.getByRole('link', { name: 'About us' })).toHaveAttribute('aria-current', 'page')
 
   await page.goto('/admin/pages')
   await page.getByTestId('page-size-guide').getByRole('link').click()

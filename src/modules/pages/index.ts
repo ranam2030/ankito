@@ -7,4 +7,5 @@ export {
   parseInline,
   type Block,
   type PageInput,
+  type Run,
 } from './domain/pages'
