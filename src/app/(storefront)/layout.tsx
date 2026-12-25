@@ -255,7 +255,16 @@ export default async function StorefrontLayout({ children }: { children: ReactNo
       </div>
       <CartDrawer
         labels={{
-          ...k(['cart', 'cartEmpty', 'checkout', 'continue', 'subtotal', 'remove', 'qty']),
+          ...k([
+            'cart',
+            'cartEmpty',
+            'cartGone',
+            'checkout',
+            'continue',
+            'subtotal',
+            'remove',
+            'qty',
+          ]),
           close: t('common.cancel'),
           freeDelivery: t('shop.freeDelivery'),
           freeMore: t('shop.freeMore'),

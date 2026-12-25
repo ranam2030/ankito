@@ -277,6 +277,7 @@
   "shop.orderNow": "Order now",
   "shop.cart": "Cart",
   "shop.cartEmpty": "Your cart is empty.",
+  "shop.cartGone": "No longer available, so we took it out of your cart: {{names}}",
   "shop.checkout": "Checkout",
   "shop.continue": "Continue shopping",
   "shop.subtotal": "Subtotal",

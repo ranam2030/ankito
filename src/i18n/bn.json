@@ -277,6 +277,7 @@
   "shop.orderNow": "এখনই অর্ডার",
   "shop.cart": "কার্ট",
   "shop.cartEmpty": "আপনার কার্ট খালি।",
+  "shop.cartGone": "এখন আর পাওয়া যাচ্ছে না, তাই কার্ট থেকে সরানো হয়েছে: {{names}}",
   "shop.checkout": "চেকআউট",
   "shop.continue": "কেনাকাটা চালিয়ে যান",
   "shop.subtotal": "সাবটোটাল",

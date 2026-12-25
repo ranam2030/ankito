@@ -24,7 +24,7 @@ import {
   type OrderSource,
   type OrderStatus,
 } from '../domain/status'
-import type { OrderFilter, OrdersRepo } from './ports'
+import type { OrderFilter, OrderProduct, OrderVariant, OrdersRepo } from './ports'
 import { posSaleInput, type PosSaleInput } from '../domain/pos'
 
 type EventPayload = { storeId: string; orderId: string; orderNo: number }
@@ -37,6 +37,16 @@ type Deps = {
   coupons: Pick<Coupons, 'find' | 'auto' | 'usedByPhone'>
   fraud: Pick<Fraud, 'check'>
 }
+
+// A product with options is bought as one of its own variants; a plain one never is.
+const buyable = (
+  p: OrderProduct | undefined,
+  v: OrderVariant | undefined,
+  variantId: string | null,
+): p is OrderProduct =>
+  !!p &&
+  p.status === 'active' &&
+  (p.options.length > 0 ? v?.productId === p.id : variantId === null)
 
 export const createOrders = ({ repo, bus, coupons, fraud }: Deps) => {
   /** Lines, delivery and the coupon (typed, else the best automatic one) for a cart. */
@@ -76,13 +86,7 @@ export const createOrders = ({ repo, bus, coupons, fraud }: Deps) => {
     const lines = items.map(({ productId, variantId, quantity }) => {
       const p = products.get(productId)
       const v = variants.get(variantId ?? '')
-      // A product with options is bought as one of its own variants; a plain one never is.
-      if (
-        !p ||
-        p.status !== 'active' ||
-        (p.options.length > 0 ? v?.productId !== p.id : variantId !== null)
-      )
-        throw new DomainError('product.unavailable', { productId })
+      if (!buyable(p, v, variantId)) throw new DomainError('product.unavailable', { productId })
       const unit = v ?? p
       // Soft check only: the hard, atomic check happens when the order is confirmed.
       // A13: a pre-order product takes orders beyond its stock.
@@ -337,6 +341,33 @@ export const createOrders = ({ repo, bus, coupons, fraud }: Deps) => {
       const p = normalizeBdPhone(phone)
       return p ? repo.latestForPhone(storeId, p) : Promise.resolve(null)
     },
+    /** The cart lines that can no longer be bought: deleted, hidden, or without that variant. */
+    async gone(
+      storeId: string,
+      lines: { id: string; productId: string; variantId: string | null }[],
+    ) {
+      const products = new Map(
+        (
+          await repo.productsForOrder(
+            storeId,
+            lines.map((l) => l.productId),
+          )
+        ).map((p) => [p.id, p]),
+      )
+      const variants = new Map(
+        (
+          await repo.variantsForOrder(
+            storeId,
+            lines.flatMap((l) => (l.variantId ? [l.variantId] : [])),
+          )
+        ).map((v) => [v.id, v]),
+      )
+      return lines
+        .filter(
+          (l) => !buyable(products.get(l.productId), variants.get(l.variantId ?? ''), l.variantId),
+        )
+        .map((l) => l.id)
+    },
     /**
      * G5: a counter sale — delivered and paid at once, stock out in the same transaction,
      * no messages (the buyer is standing there).
@@ -364,12 +395,7 @@ export const createOrders = ({ repo, bus, coupons, fraud }: Deps) => {
       const lines = s.items.map(({ productId, variantId, quantity }) => {
         const p = products.get(productId)
         const v = variants.get(variantId ?? '')
-        if (
-          !p ||
-          p.status !== 'active' ||
-          (p.options.length > 0 ? v?.productId !== p.id : variantId !== null)
-        )
-          throw new DomainError('product.unavailable', { productId })
+        if (!buyable(p, v, variantId)) throw new DomainError('product.unavailable', { productId })
         const unit = v ?? p
         return {
           productId,

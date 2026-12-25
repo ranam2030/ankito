@@ -259,15 +259,47 @@ test('cart and checkout edge cases', async ({ page, a11y }) => {
       page.getByRole('alert').filter({ hasText: 'Something went wrong. Please try again.' }),
     ).toBeVisible({ timeout: 2000 })
   }).toPass()
-  await page.evaluate(() => {
-    const lines = JSON.parse(localStorage.getItem('rlc-cart')!) as { productId: string }[]
-    lines[0]!.productId = '00000000-0000-4000-8000-000000000000'
+  // The same for a well-formed order of a product the shop does not have.
+  const nobody = '00000000-0000-4000-8000-000000000000'
+  await expect(async () => {
+    await page
+      .locator('input[name="items"]')
+      .evaluate(
+        (e: HTMLInputElement, productId) =>
+          (e.value = JSON.stringify([{ productId, variantId: null, quantity: 1 }])),
+        nobody,
+      )
+    await page.getByRole('button', { name: 'Place order' }).click()
+    await expect(
+      page.getByRole('alert').filter({ hasText: 'A product in your cart is no longer available.' }),
+    ).toBeVisible({ timeout: 2000 })
+  }).toPass()
+  // A cart line whose product has left the shop is taken out on the next visit, with a note.
+  const left = await page.evaluate((productId) => {
+    const lines = JSON.parse(localStorage.getItem('rlc-cart')!) as {
+      productId: string
+      name: string
+    }[]
+    lines[0]!.productId = productId
     localStorage.setItem('rlc-cart', JSON.stringify(lines))
-  })
+    return { name: lines[0]!.name, kept: lines.length - 1 }
+  }, nobody)
   await page.reload()
-  await fillCheckout(page)
-  await page.getByRole('button', { name: 'Place order' }).click()
-  await alert(page, 'A product in your cart is no longer available.')
+  await expect(
+    drawer(page).getByRole('status').filter({ hasText: 'No longer available' }),
+  ).toHaveText(`No longer available, so we took it out of your cart: ${left.name}`)
+  await expect(drawer(page).getByRole('listitem')).toHaveCount(left.kept)
+  // A cart that cannot be read at all is emptied.
+  await page.evaluate(() =>
+    localStorage.setItem(
+      'rlc-cart',
+      JSON.stringify([
+        { id: 'x', productId: 'nope', variantId: null, name: 'x', price: 1, qty: 1 },
+      ]),
+    ),
+  )
+  await page.reload()
+  await expect(drawer(page).getByText('Your cart is empty.')).toBeVisible()
 
   for (const url of ['/p/nope', '/c/nope', '/order/abc', '/no/such/page']) {
     await page.goto(url)

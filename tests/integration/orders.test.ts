@@ -252,6 +252,24 @@ describe('status flow with stock', () => {
       'product.unavailable',
     )
     await expect(order(p.id, m.id, 2)).rejects.toThrow('stock.insufficient')
+    // A cart is checked the same way before checkout: only the lines that cannot be bought come back.
+    const line = (id: string, productId: string, variantId: string | null) => ({
+      id,
+      productId,
+      variantId,
+    })
+    expect(
+      await orders.gone(store, [
+        line('ok-variant', p.id, m.id),
+        line('ok-plain', plain.id, null),
+        line('no-variant', p.id, null),
+        line('wrong-variant', plain.id, m.id),
+        line('draft', (await product(store, { status: 'draft' })).id, null),
+        line('other-shop', (await product(other)).id, null),
+        line('deleted', '00000000-0000-4000-8000-000000000000', null),
+      ]),
+    ).toEqual(['no-variant', 'wrong-variant', 'draft', 'other-shop', 'deleted'])
+    expect(await orders.gone(store, [])).toEqual([])
     expect(await order(p.id, l.id, 4)).toMatchObject({ orderNo: expect.any(Number) })
   })
 

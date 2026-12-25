@@ -1,10 +1,12 @@
 'use client'
 
 import Link from 'next/link'
+import { useEffect } from 'react'
 import { freeShipping, type FreeShippingRule } from '@/modules/orders/client'
 import { formatMoney, type MoneyFormat } from '@/modules/shared'
 import { Icon } from '@/ui/icon'
-import { cart, DRAWER, openCart, useCart } from './cart-store'
+import { goneLines } from './cart-actions'
+import { cart, DRAWER, openCart, useCart, useGone } from './cart-store'
 
 const drawer = () => document.getElementById(DRAWER) as HTMLDialogElement
 
@@ -38,6 +40,21 @@ export const CartDrawer = ({
   freeRule: FreeShippingRule
 }) => {
   const items = useCart()
+  const gone = useGone()
+  // The cart lives in the browser, so a product deleted or hidden since the last visit would
+  // sit in it until the order failed. Ask the shop once per page load and take those out.
+  useEffect(() => {
+    const lines = cart.lines()
+    if (lines.length === 0) return
+    void goneLines(
+      lines.map(({ id, productId, variantId }) => ({ id, productId, variantId })),
+    ).then((ids) => {
+      if (ids?.length === 0) return
+      if (ids) cart.drop(ids)
+      else cart.clear()
+      openCart()
+    })
+  }, [])
   const subtotal = items.reduce((s, l) => s + l.price * l.qty, 0)
   const hint = freeShipping(freeRule, {
     subtotal,
@@ -64,6 +81,11 @@ export const CartDrawer = ({
             <Icon name="x" size={20} />
           </button>
         </div>
+        {gone.length > 0 && (
+          <p role="status" className="mx-4 mt-4 rounded-control bg-soft p-3 text-sm">
+            {L.cartGone!.replace('{{names}}', gone.join(', '))}
+          </p>
+        )}
         {items.length === 0 ? (
           <p className="p-6 text-muted">{L.cartEmpty}</p>
         ) : (

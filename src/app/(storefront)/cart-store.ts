@@ -15,9 +15,12 @@ export type CartLine = {
 export type Item = Omit<CartLine, 'qty'>
 
 const EMPTY: CartLine[] = []
+const NONE: string[] = []
 const listeners = new Set<() => void>()
 let raw = ''
 let lines = EMPTY
+// Names of the lines the last check took out, for the note in the drawer.
+let gone = NONE
 
 // Storage that isn't a JSON array (tampered, outdated) throws here and is dropped. Line
 // contents need no checking in the browser: checkout re-validates every id and quantity.
@@ -71,10 +74,24 @@ export const cart = {
     )
   },
   clear: () => save(EMPTY),
+  lines: () => snapshot(),
+  /** Takes out lines the shop no longer sells and remembers their names. */
+  drop(ids: string[]) {
+    const cur = snapshot()
+    gone = cur.filter((l) => ids.includes(l.id)).map((l) => l.name)
+    save(cur.filter((l) => !ids.includes(l.id)))
+  },
 }
 
 // Server render and hydration see an empty cart; the stored one appears right after.
 export const useCart = () => useSyncExternalStore(subscribe, snapshot, () => EMPTY)
+
+export const useGone = () =>
+  useSyncExternalStore(
+    subscribe,
+    () => gone,
+    () => NONE,
+  )
 
 // The drawer lives in the layout; buttons on any page open it by id.
 export const DRAWER = 'rlc-cart'
