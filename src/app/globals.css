@@ -141,6 +141,18 @@ dialog::backdrop {
   box-shadow: none;
   backdrop-filter: none;
 }
+/* Under a bare card the stock notes are plain small words, not coloured pills, and rows sit further apart. */
+.rlc-card[data-bare] .rlc-note {
+  border-radius: 0;
+  padding: 0;
+  font-size: 0.75rem;
+  font-weight: 400;
+  background: none;
+  color: var(--color-muted);
+}
+.rlc-grid:has(.rlc-card[data-bare]) {
+  row-gap: 2.5rem;
+}
 /* Motion levels: subtle = quick ease-out, smooth = iOS curve, playful = spring. */
 [data-motion='subtle'] {
   --motion-ease: var(--ease-out);
