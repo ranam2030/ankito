@@ -882,6 +882,7 @@
   "field.fbtIds": "একসাথে কেনা হয় (ঐচ্ছিক)",
   "field.fbtIdsHint": "সর্বোচ্চ ৪টি। খালি রাখলে ক্রেতারা যা একসাথে কিনেছেন।",
   "shop.related": "আরও দেখুন",
+  "shop.whyLove": "কেন ক্রেতারা এটি পছন্দ করেন",
   "shop.together": "একসাথে কেনা হয়",
   "shop.togetherTotal": "বাছাই করা মোট",
   "shop.addSelected": "বাছাই করা কার্টে যোগ করুন",

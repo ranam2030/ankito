@@ -12,6 +12,7 @@ import { ProductGrid } from '../../product-grid'
 import { BoughtTogether } from './bought-together'
 import { ProductTabs } from './product-tabs'
 import { Share } from './share'
+import { WhyLove } from './why-love'
 import { WishButton } from './wish-button'
 import { Reels } from '../../reels/reels'
 import { ScreenshotStrip } from '../../screenshot-strip'
@@ -303,6 +304,9 @@ export default async function ProductPage({ params }: Props) {
           <ProductTabs description={p.description} content={p.content} t={t} />
         </div>
       </div>
+      {p.content.benefits.length > 0 && (
+        <WhyLove title={t('shop.whyLove')} benefits={p.content.benefits} shots={images.slice(-3)} />
+      )}
       {recs.together.length > 0 && (
         <div className="md:col-span-2">
           <BoughtTogether

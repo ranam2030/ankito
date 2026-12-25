@@ -23,7 +23,10 @@ const Checks = ({ items }: { items: string[] }) => (
   </ul>
 )
 
-/** A6: the product page's content tabs; a tab with nothing in it is not shown. */
+/**
+ * A6: the product page's content tabs; a tab with nothing in it is not shown. Key benefits
+ * have their own section further down the page (why-love.tsx).
+ */
 export const ProductTabs = ({
   description,
   content: c,
@@ -58,11 +61,6 @@ export const ProductTabs = ({
             <li key={s}>{s}</li>
           ))}
         </ol>
-      </Tab>
-    )}
-    {c.benefits.length > 0 && (
-      <Tab title={t('shop.tabBenefits')}>
-        <Checks items={c.benefits} />
       </Tab>
     )}
     {c.whyBuy.length > 0 && (

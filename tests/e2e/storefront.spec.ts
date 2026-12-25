@@ -309,8 +309,11 @@ test('product content tabs: owner fills them, the page shows them, FAQ feeds JSO
   await expect(page.getByRole('definition').filter({ hasText: '12 haat' })).toBeVisible()
   await tab('How to use').click()
   await expect(page.getByRole('listitem').filter({ hasText: 'Dry in shade' })).toBeVisible()
-  await tab('Key benefits').click()
-  await expect(page.getByText('Breathable')).toBeVisible()
+  // Key benefits are a section of their own now, not a tab; with no photos it is words only.
+  await expect(tab('Key benefits')).toHaveCount(0)
+  const love = page.getByRole('region', { name: 'Why customers love it' })
+  await expect(love.getByRole('listitem')).toHaveText(['01Breathable'])
+  await expect(love.locator('img')).toHaveCount(0)
   await tab('Why buy from us').click()
   await expect(page.getByText('Free exchange in 7 days')).toBeVisible()
   await tab('Questions & answers').click()

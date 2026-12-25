@@ -1173,6 +1173,10 @@ test('product page: gallery arrows and thumbnails, fit and thumbnail settings, s
   await signedIn(page)
   await createProduct(page, { name: two, price: '250', stock: '3' })
   await editProduct(page, two)
+  await page.getByLabel('Key benefits').fill('Hand-finished\nLight to carry')
+  await page.getByRole('button', { name: 'Save' }).click()
+  await expect(page).toHaveURL(/\/admin\/products$/)
+  await editProduct(page, two)
   await uploadPhoto(page)
   await uploadPhoto(page, '#a8763e')
   await createProduct(page, { name: one, price: '90', stock: '1' })
@@ -1222,6 +1226,10 @@ test('product page: gallery arrows and thumbnails, fit and thumbnail settings, s
   await share.getByRole('button', { name: 'Copy link' }).click()
   await expect(share.getByText('Link copied')).toBeVisible()
 
+  // Why customers love it: close crops of the product's photos beside its key benefits.
+  const love = page.getByRole('region', { name: 'Why customers love it' })
+  await expect(love.getByRole('listitem')).toHaveText(['01Hand-finished', '02Light to carry'])
+  await expect(love.locator('img')).toHaveCount(2)
   // Scrolled to the end, the photos have stopped with the details; they never cover what follows.
   await page.evaluate(() => scrollTo(0, document.body.scrollHeight))
   const covered = await page.evaluate(() => {
