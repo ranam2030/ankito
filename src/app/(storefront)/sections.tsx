@@ -330,7 +330,7 @@ const renderers: Record<SectionId, Render> = {
     return (
       <section
         aria-label={t('home.promises')}
-        className="rlc-ticker overflow-hidden bg-text py-4 text-bg"
+        className="rlc-ticker overflow-hidden bg-text py-4 text-bg [.rlc-slider+&]:-mt-14 md:[.rlc-slider+&]:-mt-24"
       >
         <div className="rlc-ticker-track flex w-max">
           <ul className={row}>{items}</ul>
