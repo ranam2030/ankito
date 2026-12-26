@@ -328,73 +328,100 @@ dialog::backdrop {
 }
 
 /* B3 hero slider, after the Material 3 carousel: photo cards in a row, the current one wide.
-   Motion follows Material too: emphasized easing for what moves, fade-through for the words. */
+   One slow, even curve moves everything, and the words cross over while the cards travel. */
 .rlc-slider {
-  --ease-emphasized: cubic-bezier(0.2, 0, 0, 1);
+  --ease-glide: cubic-bezier(0.65, 0, 0.35, 1);
   --ease-decelerate: cubic-bezier(0.05, 0.7, 0.1, 1);
+  --glide: 1000ms;
+}
+.rlc-hero-row {
+  --gap: 0.5rem;
+  gap: var(--gap);
+  container-type: inline-size;
+}
+@media (min-width: 768px) {
+  .rlc-hero-row {
+    --gap: 0.75rem;
+  }
 }
 .rlc-hero-card {
   flex: 1 1 0;
-  transition: flex-grow 700ms var(--ease-emphasized);
+  transition: flex-grow var(--glide) var(--ease-glide);
 }
 .rlc-hero-card:not(button),
 .rlc-hero-card[aria-current] {
   flex-grow: 9;
 }
-.rlc-hero-card img {
-  transition: transform 900ms var(--ease-emphasized);
+/* Each photo stays the size of an open card, centred in its own: a card opening or closing
+   uncovers a still photo instead of stretching it, which is what keeps the move smooth. */
+.rlc-hero-photo {
+  position: absolute;
+  inset-block: 0;
+  left: 50%;
+  width: calc((100cqw - (var(--n) - 1) * var(--gap)) * 9 / (var(--n) + 8));
+  transform: translateX(-50%);
 }
-.rlc-hero-card:not([aria-current]) img {
-  transform: scale(1.15);
+/* A shade under the timer bar, so it reads on a light photo too. */
+button.rlc-hero-card::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 7rem;
+  background: linear-gradient(to top, rgb(0 0 0 / 0.6), transparent);
+  opacity: 0;
+  transition: opacity var(--glide) var(--ease-glide);
+}
+button.rlc-hero-card[aria-current]::after {
+  opacity: 1;
 }
 @media (hover: hover) {
   button.rlc-hero-card:not([aria-current]):hover {
     flex-grow: 1.6;
   }
 }
-/* The words: the old ones go quickly, the new ones come in after them. */
+/* The words: the old ones fade away as the new ones come up through them. */
 .rlc-slide {
   opacity: 0;
-  transition: opacity 120ms linear;
+  transition: opacity 350ms ease-out;
 }
 .rlc-slide[aria-hidden='false'] {
   opacity: 1;
-  transition: opacity 320ms linear 120ms;
+  transition: opacity 650ms ease-in-out 250ms;
 }
 .rlc-slider[data-effect='slide'] .rlc-slide {
   transform: translateX(calc(var(--offset) * 3rem));
   transition:
-    opacity 120ms linear,
-    transform 700ms var(--ease-emphasized);
+    opacity 350ms ease-out,
+    transform var(--glide) var(--ease-glide);
 }
 .rlc-slider[data-effect='slide'] .rlc-slide[aria-hidden='false'] {
   transition:
-    opacity 320ms linear 120ms,
-    transform 700ms var(--ease-emphasized);
+    opacity 650ms ease-in-out 250ms,
+    transform var(--glide) var(--ease-glide);
 }
 /* Fade: the arriving headline, line and button rise in one after the other. */
 .rlc-slider[data-effect='fade'][data-moved='true']
   .rlc-slide[aria-hidden='false']
   .rlc-hero-copy
   > * {
-  animation: rlc-rise 700ms var(--ease-decelerate) 120ms both;
+  animation: rlc-rise 900ms var(--ease-decelerate) 250ms both;
 }
 .rlc-slider[data-effect='fade'][data-moved='true']
   .rlc-slide[aria-hidden='false']
   .rlc-hero-copy
   > :nth-child(2) {
-  animation-delay: 200ms;
+  animation-delay: 340ms;
 }
 .rlc-slider[data-effect='fade'][data-moved='true']
   .rlc-slide[aria-hidden='false']
   .rlc-hero-copy
   > :nth-child(3) {
-  animation-delay: 280ms;
+  animation-delay: 430ms;
 }
 @keyframes rlc-rise {
   from {
     opacity: 0;
-    transform: translateY(1.5rem);
+    transform: translateY(1rem);
   }
 }
 /* The bar on the current card is the autoplay clock: when its fill ends, the slider moves on. */
@@ -418,7 +445,7 @@ dialog::backdrop {
 @media (prefers-reduced-motion: reduce) {
   .rlc-slider .rlc-slide,
   .rlc-slider .rlc-hero-card,
-  .rlc-slider .rlc-hero-card img {
+  .rlc-slider .rlc-hero-card::after {
     transition: none;
   }
   /* No fill, so no autoplay. */

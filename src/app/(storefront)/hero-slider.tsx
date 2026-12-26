@@ -46,16 +46,16 @@ export const HeroSlider = ({
       aria-label={labels.region}
       data-effect={effect}
       data-moved={moved}
-      style={{ '--interval': `${interval}s` } as CSSProperties}
+      style={{ '--interval': `${interval}s`, '--n': n } as CSSProperties}
       className="rlc-slider w-full overflow-hidden bg-soft"
     >
       <div className="mx-auto grid max-w-7xl gap-8 px-4 py-6 md:grid-cols-[5fr_7fr] md:items-center md:gap-12 md:px-8 md:py-12 lg:gap-16">
-        <div className="flex h-80 gap-2 md:order-last md:h-[30rem] md:gap-3 lg:h-[34rem]">
+        <div className="rlc-hero-row flex h-80 md:order-last md:h-[30rem] lg:h-[34rem]">
           {slides.map((s, i) =>
             // A single poster is a still hero: nothing to page through, so nothing to press.
             n === 1 ? (
               <div key={s.id} className={card}>
-                {s.photo}
+                <span className="rlc-hero-photo">{s.photo}</span>
               </div>
             ) : (
               <button
@@ -66,9 +66,9 @@ export const HeroSlider = ({
                 aria-current={i === active ? 'true' : undefined}
                 className={card}
               >
-                {s.photo}
+                <span className="rlc-hero-photo">{s.photo}</span>
                 {i === active && (
-                  <span className="absolute inset-x-5 bottom-5 h-1 overflow-hidden rounded-full bg-white/45 shadow-sm">
+                  <span className="absolute inset-x-5 bottom-5 z-10 h-1.5 overflow-hidden rounded-full bg-white/40">
                     <span
                       data-testid="slide-progress"
                       onAnimationEnd={() => go(active + 1)}
