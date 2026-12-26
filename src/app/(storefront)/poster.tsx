@@ -70,7 +70,7 @@ export const HeroPoster = ({ d, priority = false }: { d: PosterData; priority?: 
       )}
     </div>
     {/* Room under the copy for the slider's dots, which sit on this block. */}
-    <div className="flex flex-col items-center gap-4 px-6 pb-16 pt-8 text-center md:mx-auto md:max-w-xl md:items-start md:gap-6 md:px-12 md:py-16 md:text-left">
+    <div className="rlc-hero-copy flex flex-col items-center gap-4 px-6 pb-16 pt-8 text-center md:mx-auto md:max-w-xl md:items-start md:gap-6 md:px-12 md:py-16 md:text-left">
       <p className="font-heading text-4xl leading-[1.05] md:text-5xl lg:text-6xl xl:text-7xl">
         {d.headline}
       </p>

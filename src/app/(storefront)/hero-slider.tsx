@@ -1,14 +1,19 @@
 'use client'
 
-import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
+import { useState, type CSSProperties, type ReactNode } from 'react'
 import { Icon } from '@/ui/icon'
 
 type Labels = { region: string; prev: string; next: string; slide: string }
 
+const round =
+  'inline-flex size-11 items-center justify-center rounded-full transition hover:bg-current/15 active:scale-90 active:bg-current/25'
+
 /**
  * B3: server-rendered slides; this only tracks which is active. CSS does the motion
- * (slide = translate, fade = opacity). Autoplay pauses on hover/focus and never runs
- * for visitors who prefer reduced motion.
+ * (slide = translate, fade = opacity) and the timing too: the current dot fills over
+ * `interval` seconds and the end of that animation turns the slide. So whatever stops
+ * the fill (pointer resting on the slider, keyboard focus inside it, reduced motion,
+ * a single still poster) stops autoplay, and it picks up where it left off.
  */
 export const HeroSlider = ({
   slides,
@@ -23,22 +28,19 @@ export const HeroSlider = ({
 }) => {
   const n = slides.length
   const [active, setActive] = useState(0)
-  const [paused, setPaused] = useState(false)
-  const go = (i: number) => setActive((i + n) % n)
-  useEffect(() => {
-    if (paused || matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    const timer = setInterval(() => setActive((a) => (a + 1) % n), interval * 1000)
-    return () => clearInterval(timer)
-  }, [paused, interval, n])
+  // The first slide is already on screen at load; only later ones animate their copy in.
+  const [moved, setMoved] = useState(false)
+  const go = (i: number) => {
+    setActive((i + n) % n)
+    setMoved(true)
+  }
   return (
     <section
       aria-roledescription="carousel"
       aria-label={labels.region}
       data-effect={effect}
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-      onFocus={() => setPaused(true)}
-      onBlur={() => setPaused(false)}
+      data-moved={moved}
+      style={{ '--interval': `${interval}s` } as CSSProperties}
       className="rlc-slider relative w-full overflow-hidden"
     >
       <div className="relative h-[38rem] overflow-hidden md:h-[36rem] lg:h-[42rem]">
@@ -66,7 +68,7 @@ export const HeroSlider = ({
           type="button"
           onClick={() => go(active - 1)}
           aria-label={labels.prev}
-          className="inline-flex size-11 items-center justify-center"
+          className={round}
         >
           <Icon name="chevronLeft" />
         </button>
@@ -77,16 +79,24 @@ export const HeroSlider = ({
             onClick={() => go(i)}
             aria-label={labels.slide.replace('{{i}}', String(i + 1)).replace('{{n}}', String(n))}
             aria-current={i === active ? 'true' : undefined}
-            className="group inline-flex size-11 items-center justify-center"
+            className="group inline-flex h-11 items-center justify-center px-1.5"
           >
-            <span className="h-2 w-2 rounded-full bg-current opacity-50 transition-all group-aria-[current]:w-7 group-aria-[current]:opacity-100" />
+            <span className="rlc-dot relative h-1.5 w-2.5 overflow-hidden rounded-full bg-current/45 group-aria-[current]:w-10">
+              {i === active && (
+                <span
+                  data-testid="slide-progress"
+                  onAnimationEnd={() => go(active + 1)}
+                  className="rlc-progress absolute inset-0 rounded-full bg-current"
+                />
+              )}
+            </span>
           </button>
         ))}
         <button
           type="button"
           onClick={() => go(active + 1)}
           aria-label={labels.next}
-          className="inline-flex size-11 items-center justify-center"
+          className={round}
         >
           <Icon name="chevronRight" />
         </button>

@@ -345,21 +345,68 @@ dialog::backdrop {
   }
 }
 
-/* B3 hero slider: slides sit on top of each other; the active one is shown. */
+/* B3 hero slider: slides sit on top of each other; the active one is shown.
+   Motion follows Material Design: emphasized easing for the slide, decelerate for what enters. */
+.rlc-slider {
+  --ease-emphasized: cubic-bezier(0.2, 0, 0, 1);
+  --ease-decelerate: cubic-bezier(0.05, 0.7, 0.1, 1);
+}
 .rlc-slider[data-effect='slide'] .rlc-slide {
   transform: translateX(calc(var(--offset) * 100%));
-  transition: transform var(--dur-slow) var(--ease-ios);
+  transition: transform 600ms var(--ease-emphasized);
 }
 .rlc-slider[data-effect='fade'] .rlc-slide {
   opacity: 0;
-  transition: opacity var(--dur-slow) var(--ease-out);
+  transition: opacity 600ms var(--ease-emphasized);
 }
 .rlc-slider[data-effect='fade'] .rlc-slide[aria-hidden='false'] {
   opacity: 1;
 }
+/* The arriving slide's headline, line and button rise in one after the other. */
+.rlc-slider[data-moved='true'] .rlc-slide[aria-hidden='false'] .rlc-hero-copy > * {
+  animation: rlc-rise 700ms var(--ease-decelerate) both;
+}
+.rlc-slider[data-moved='true'] .rlc-slide[aria-hidden='false'] .rlc-hero-copy > :nth-child(2) {
+  animation-delay: 90ms;
+}
+.rlc-slider[data-moved='true'] .rlc-slide[aria-hidden='false'] .rlc-hero-copy > :nth-child(3) {
+  animation-delay: 180ms;
+}
+@keyframes rlc-rise {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem);
+  }
+}
+/* The current dot is the autoplay clock: when its fill ends, the slider moves on. */
+.rlc-dot {
+  transition: width var(--dur-base) var(--ease-emphasized);
+}
+.rlc-progress {
+  transform-origin: left;
+  animation: rlc-progress var(--interval) linear both;
+}
+@keyframes rlc-progress {
+  from {
+    transform: scaleX(0);
+  }
+}
+@media (hover: hover) {
+  .rlc-slider:hover .rlc-progress {
+    animation-play-state: paused;
+  }
+}
+.rlc-slider:has(:focus-visible) .rlc-progress {
+  animation-play-state: paused;
+}
 @media (prefers-reduced-motion: reduce) {
   .rlc-slider .rlc-slide {
     transition: none;
+  }
+  /* No fill, so no autoplay. */
+  .rlc-slider .rlc-progress,
+  .rlc-slider .rlc-hero-copy > * {
+    animation: none !important;
   }
 }
 

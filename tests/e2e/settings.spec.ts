@@ -982,7 +982,7 @@ test('promotions: every banner kind, the video lock, embeds that load on tap, an
   page,
   a11y,
 }) => {
-  test.setTimeout(90_000) // every banner kind, then the hero slider's autoplay timings
+  test.setTimeout(120_000) // every banner kind, then the hero slider's autoplay timings
   test.info().annotations.push({ type: 'allow-status', description: '416' })
   const id = uid()
   // No request may carry more than a host lets through at once (Vercel: 4.5 MB), even with
@@ -1136,11 +1136,23 @@ test('promotions: every banner kind, the video lock, embeds that load on tap, an
   await expect(hero).toContainText(`Eid ${id}`)
   await expect(hero).toContainText(`Puja ${id}`)
   await expect(page.getByRole('region', { name: 'Promotions' })).not.toContainText(`Eid ${id}`)
-  await a11y()
   const dot = (i: number) => hero.getByRole('button', { name: `Slide ${i} of 2`, exact: true })
   await expect(dot(1)).toHaveAttribute('aria-current', 'true')
+  // The current dot fills up over the slide's 3 s; the copy only animates in once a slide has changed.
+  await expect(dot(1).getByTestId('slide-progress')).toHaveCount(1)
+  await expect(dot(2).getByTestId('slide-progress')).toHaveCount(0)
+  await expect(hero).toHaveAttribute('data-moved', 'false')
+  // A resting mouse pointer holds the slide (touch screens have no resting pointer).
+  if (await page.evaluate(() => matchMedia('(hover: hover)').matches)) {
+    await hero.hover()
+    await page.waitForTimeout(4000)
+    await expect(dot(1)).toHaveAttribute('aria-current', 'true')
+    await page.mouse.move(0, 0)
+  }
   // Autoplay moves on by itself (3 s per slide).
   await expect(dot(2)).toHaveAttribute('aria-current', 'true', { timeout: 8000 })
+  await expect(hero).toHaveAttribute('data-moved', 'true')
+  await expect(dot(2).getByTestId('slide-progress')).toHaveCount(1)
   await hero.getByRole('button', { name: 'Next slide' }).click()
   await expect(dot(1)).toHaveAttribute('aria-current', 'true')
   await hero.getByRole('button', { name: 'Previous slide' }).click()
@@ -1154,6 +1166,8 @@ test('promotions: every banner kind, the video lock, embeds that load on tap, an
   await page.reload()
   await page.waitForTimeout(4000)
   await expect(dot(1)).toHaveAttribute('aria-current', 'true')
+  // Audited while still: the helper waits for running animations, and the autoplay clock is one.
+  await a11y()
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await slider(true, 'slide')
   await page.goto('/')
