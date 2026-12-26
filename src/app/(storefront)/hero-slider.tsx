@@ -4,16 +4,20 @@ import { useState, type CSSProperties, type ReactNode } from 'react'
 import { Icon } from '@/ui/icon'
 
 type Labels = { region: string; prev: string; next: string; slide: string }
+export type HeroSlide = { id: string; copy: ReactNode; photo: ReactNode }
 
 const round =
-  'inline-flex size-11 items-center justify-center rounded-full transition hover:bg-current/15 active:scale-90 active:bg-current/25'
+  'inline-flex size-12 items-center justify-center rounded-full border border-current/25 transition hover:bg-current/10 active:scale-90 active:bg-current/20'
+const card = 'rlc-card relative h-full min-w-0 overflow-hidden rounded-[1.75rem]'
+const two = (i: number) => String(i).padStart(2, '0')
 
 /**
- * B3: server-rendered slides; this only tracks which is active. CSS does the motion
- * (slide = translate, fade = opacity) and the timing too: the current dot fills over
- * `interval` seconds and the end of that animation turns the slide. So whatever stops
- * the fill (pointer resting on the slider, keyboard focus inside it, reduced motion,
- * a single still poster) stops autoplay, and it picks up where it left off.
+ * B3: a Material 3 style carousel. Every slide's photo is a rounded card in one row: the
+ * current one wide, the rest narrow strips that open when picked. The words sit beside them.
+ * The slides are server-rendered; this only tracks which is active, and CSS does the motion
+ * and the timing: the bar on the current card fills over `interval` seconds and the end of
+ * that animation turns the slide. So whatever stops the fill (pointer resting on the slider,
+ * keyboard focus inside it, reduced motion, a single still poster) stops autoplay.
  */
 export const HeroSlider = ({
   slides,
@@ -21,19 +25,21 @@ export const HeroSlider = ({
   effect,
   labels,
 }: {
-  slides: ReactNode[]
+  slides: HeroSlide[]
   interval: number
   effect: 'slide' | 'fade'
   labels: Labels
 }) => {
   const n = slides.length
   const [active, setActive] = useState(0)
-  // The first slide is already on screen at load; only later ones animate their copy in.
+  // The first slide is already on screen at load; only later ones animate their words in.
   const [moved, setMoved] = useState(false)
   const go = (i: number) => {
     setActive((i + n) % n)
     setMoved(true)
   }
+  const name = (i: number) =>
+    labels.slide.replace('{{i}}', String(i + 1)).replace('{{n}}', String(n))
   return (
     <section
       aria-roledescription="carousel"
@@ -41,65 +47,79 @@ export const HeroSlider = ({
       data-effect={effect}
       data-moved={moved}
       style={{ '--interval': `${interval}s` } as CSSProperties}
-      className="rlc-slider relative w-full overflow-hidden"
+      className="rlc-slider w-full overflow-hidden bg-soft"
     >
-      <div className="relative h-[38rem] overflow-hidden md:h-[36rem] lg:h-[42rem]">
-        {slides.map((s, i) => (
-          <div
-            key={i}
-            role="group"
-            aria-roledescription="slide"
-            aria-label={labels.slide.replace('{{i}}', String(i + 1)).replace('{{n}}', String(n))}
-            aria-hidden={i !== active}
-            inert={i !== active}
-            style={{ '--offset': i - active } as CSSProperties}
-            className="rlc-slide absolute inset-0"
-          >
-            {s}
+      <div className="mx-auto grid max-w-7xl gap-8 px-4 py-6 md:grid-cols-[5fr_7fr] md:items-center md:gap-12 md:px-8 md:py-12 lg:gap-16">
+        <div className="flex h-80 gap-2 md:order-last md:h-[30rem] md:gap-3 lg:h-[34rem]">
+          {slides.map((s, i) =>
+            // A single poster is a still hero: nothing to page through, so nothing to press.
+            n === 1 ? (
+              <div key={s.id} className={card}>
+                {s.photo}
+              </div>
+            ) : (
+              <button
+                key={s.id}
+                type="button"
+                onClick={() => go(i)}
+                aria-label={name(i)}
+                aria-current={i === active ? 'true' : undefined}
+                className={card}
+              >
+                {s.photo}
+                {i === active && (
+                  <span className="absolute inset-x-5 bottom-5 h-1 overflow-hidden rounded-full bg-white/45 shadow-sm">
+                    <span
+                      data-testid="slide-progress"
+                      onAnimationEnd={() => go(active + 1)}
+                      className="rlc-progress absolute inset-0 rounded-full bg-white"
+                    />
+                  </span>
+                )}
+              </button>
+            ),
+          )}
+        </div>
+        <div className="flex flex-col items-center gap-8 md:items-start">
+          {/* The slides' words share one cell, so the block is as tall as the longest and never jumps. */}
+          <div className="grid w-full">
+            {slides.map((s, i) => (
+              <div
+                key={s.id}
+                role="group"
+                aria-roledescription="slide"
+                aria-label={name(i)}
+                aria-hidden={i !== active}
+                inert={i !== active}
+                style={{ '--offset': i - active } as CSSProperties}
+                className="rlc-slide col-start-1 row-start-1"
+              >
+                {s.copy}
+              </div>
+            ))}
           </div>
-        ))}
-      </div>
-      {/* A single poster is a still hero: nothing to page through. The dots sit on the slide's colour block. */}
-      <div
-        data-count={n}
-        className="absolute inset-x-0 bottom-1 flex items-center justify-center text-button-text data-[count='1']:hidden md:right-1/2"
-      >
-        <button
-          type="button"
-          onClick={() => go(active - 1)}
-          aria-label={labels.prev}
-          className={round}
-        >
-          <Icon name="chevronLeft" />
-        </button>
-        {slides.map((_, i) => (
-          <button
-            key={i}
-            type="button"
-            onClick={() => go(i)}
-            aria-label={labels.slide.replace('{{i}}', String(i + 1)).replace('{{n}}', String(n))}
-            aria-current={i === active ? 'true' : undefined}
-            className="group inline-flex h-11 items-center justify-center px-1.5"
-          >
-            <span className="rlc-dot relative h-1.5 w-2.5 overflow-hidden rounded-full bg-current/45 group-aria-[current]:w-10">
-              {i === active && (
-                <span
-                  data-testid="slide-progress"
-                  onAnimationEnd={() => go(active + 1)}
-                  className="rlc-progress absolute inset-0 rounded-full bg-current"
-                />
-              )}
+          <div data-count={n} className="flex items-center gap-4 data-[count='1']:hidden">
+            <button
+              type="button"
+              onClick={() => go(active - 1)}
+              aria-label={labels.prev}
+              className={round}
+            >
+              <Icon name="chevronLeft" />
+            </button>
+            <span aria-hidden className="text-sm font-semibold tabular-nums tracking-[0.2em]">
+              {two(active + 1)} / {two(n)}
             </span>
-          </button>
-        ))}
-        <button
-          type="button"
-          onClick={() => go(active + 1)}
-          aria-label={labels.next}
-          className={round}
-        >
-          <Icon name="chevronRight" />
-        </button>
+            <button
+              type="button"
+              onClick={() => go(active + 1)}
+              aria-label={labels.next}
+              className={round}
+            >
+              <Icon name="chevronRight" />
+            </button>
+          </div>
+        </div>
       </div>
     </section>
   )

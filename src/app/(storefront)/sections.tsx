@@ -8,7 +8,7 @@ import { Reels } from './reels/reels'
 import { Countdown } from './countdown'
 import { sliderPosters } from './hero-posters'
 import { HeroSlider } from './hero-slider'
-import { HeroPoster } from './poster'
+import { HeroCopy, HeroPhoto } from './poster'
 import { ProductGrid } from './product-grid'
 import { PromoBanners } from './promo-banners'
 import { ProductImage } from '@/ui/product-image'
@@ -90,9 +90,11 @@ const renderers: Record<SectionId, Render> = {
           {/* The welcome hero carries the page's h1; the slider replacing it keeps one. */}
           <h1 className="sr-only">{store.name}</h1>
           <HeroSlider
-            slides={posters.map((p, i) => (
-              <HeroPoster key={p.id} d={p.data} priority={i === 0} />
-            ))}
+            slides={posters.map((p, i) => ({
+              id: p.id,
+              copy: <HeroCopy d={p.data} />,
+              photo: <HeroPhoto d={p.data} priority={i === 0} />,
+            }))}
             interval={design.heroSlider.interval}
             effect={design.heroSlider.effect}
             labels={{
@@ -328,7 +330,7 @@ const renderers: Record<SectionId, Render> = {
     return (
       <section
         aria-label={t('home.promises')}
-        className="rlc-ticker overflow-hidden bg-text py-4 text-bg [.rlc-slider+&]:-mt-14 md:[.rlc-slider+&]:-mt-24"
+        className="rlc-ticker overflow-hidden bg-text py-4 text-bg"
       >
         <div className="rlc-ticker-track flex w-max">
           <ul className={row}>{items}</ul>

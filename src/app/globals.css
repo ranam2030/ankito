@@ -305,21 +305,6 @@ dialog::backdrop {
     transform: translateX(-50%);
   }
 }
-/* The hero photo is cut in at a slant beside the copy, and breathes in and out while its slide
-   shows (a loop, so nothing waits on it to finish). */
-@media (min-width: 768px) {
-  .rlc-hero-photo {
-    clip-path: polygon(14% 0, 100% 0, 100% 100%, 0 100%);
-  }
-}
-.rlc-slide[aria-hidden='false'] .rlc-hero-photo img {
-  animation: rlc-drift 16s ease-in-out infinite alternate;
-}
-@keyframes rlc-drift {
-  from {
-    transform: scale(1.12);
-  }
-}
 /* An image banner with neither words nor a button shows the bare photo. */
 .rlc-banner-copy:not(:has(p:not(:empty), a)) {
   display: none;
@@ -340,37 +325,71 @@ dialog::backdrop {
   .rlc-ticker ul[aria-hidden] {
     display: none;
   }
-  .rlc-slide .rlc-hero-photo img {
-    animation: none;
-  }
 }
 
-/* B3 hero slider: slides sit on top of each other; the active one is shown.
-   Motion follows Material Design: emphasized easing for the slide, decelerate for what enters. */
+/* B3 hero slider, after the Material 3 carousel: photo cards in a row, the current one wide.
+   Motion follows Material too: emphasized easing for what moves, fade-through for the words. */
 .rlc-slider {
   --ease-emphasized: cubic-bezier(0.2, 0, 0, 1);
   --ease-decelerate: cubic-bezier(0.05, 0.7, 0.1, 1);
 }
-.rlc-slider[data-effect='slide'] .rlc-slide {
-  transform: translateX(calc(var(--offset) * 100%));
-  transition: transform 600ms var(--ease-emphasized);
+.rlc-card {
+  flex: 1 1 0;
+  transition: flex-grow 700ms var(--ease-emphasized);
 }
-.rlc-slider[data-effect='fade'] .rlc-slide {
+.rlc-card:not(button),
+.rlc-card[aria-current] {
+  flex-grow: 9;
+}
+.rlc-card img {
+  transition: transform 900ms var(--ease-emphasized);
+}
+.rlc-card:not([aria-current]) img {
+  transform: scale(1.15);
+}
+@media (hover: hover) {
+  button.rlc-card:not([aria-current]):hover {
+    flex-grow: 1.6;
+  }
+}
+/* The words: the old ones go quickly, the new ones come in after them. */
+.rlc-slide {
   opacity: 0;
-  transition: opacity 600ms var(--ease-emphasized);
+  transition: opacity 120ms linear;
 }
-.rlc-slider[data-effect='fade'] .rlc-slide[aria-hidden='false'] {
+.rlc-slide[aria-hidden='false'] {
   opacity: 1;
+  transition: opacity 320ms linear 120ms;
 }
-/* The arriving slide's headline, line and button rise in one after the other. */
-.rlc-slider[data-moved='true'] .rlc-slide[aria-hidden='false'] .rlc-hero-copy > * {
-  animation: rlc-rise 700ms var(--ease-decelerate) both;
+.rlc-slider[data-effect='slide'] .rlc-slide {
+  transform: translateX(calc(var(--offset) * 3rem));
+  transition:
+    opacity 120ms linear,
+    transform 700ms var(--ease-emphasized);
 }
-.rlc-slider[data-moved='true'] .rlc-slide[aria-hidden='false'] .rlc-hero-copy > :nth-child(2) {
-  animation-delay: 90ms;
+.rlc-slider[data-effect='slide'] .rlc-slide[aria-hidden='false'] {
+  transition:
+    opacity 320ms linear 120ms,
+    transform 700ms var(--ease-emphasized);
 }
-.rlc-slider[data-moved='true'] .rlc-slide[aria-hidden='false'] .rlc-hero-copy > :nth-child(3) {
-  animation-delay: 180ms;
+/* Fade: the arriving headline, line and button rise in one after the other. */
+.rlc-slider[data-effect='fade'][data-moved='true']
+  .rlc-slide[aria-hidden='false']
+  .rlc-hero-copy
+  > * {
+  animation: rlc-rise 700ms var(--ease-decelerate) 120ms both;
+}
+.rlc-slider[data-effect='fade'][data-moved='true']
+  .rlc-slide[aria-hidden='false']
+  .rlc-hero-copy
+  > :nth-child(2) {
+  animation-delay: 200ms;
+}
+.rlc-slider[data-effect='fade'][data-moved='true']
+  .rlc-slide[aria-hidden='false']
+  .rlc-hero-copy
+  > :nth-child(3) {
+  animation-delay: 280ms;
 }
 @keyframes rlc-rise {
   from {
@@ -378,10 +397,7 @@ dialog::backdrop {
     transform: translateY(1.5rem);
   }
 }
-/* The current dot is the autoplay clock: when its fill ends, the slider moves on. */
-.rlc-dot {
-  transition: width var(--dur-base) var(--ease-emphasized);
-}
+/* The bar on the current card is the autoplay clock: when its fill ends, the slider moves on. */
 .rlc-progress {
   transform-origin: left;
   animation: rlc-progress var(--interval) linear both;
@@ -400,7 +416,9 @@ dialog::backdrop {
   animation-play-state: paused;
 }
 @media (prefers-reduced-motion: reduce) {
-  .rlc-slider .rlc-slide {
+  .rlc-slider .rlc-slide,
+  .rlc-slider .rlc-card,
+  .rlc-slider .rlc-card img {
     transition: none;
   }
   /* No fill, so no autoplay. */
