@@ -333,22 +333,22 @@ dialog::backdrop {
   --ease-emphasized: cubic-bezier(0.2, 0, 0, 1);
   --ease-decelerate: cubic-bezier(0.05, 0.7, 0.1, 1);
 }
-.rlc-card {
+.rlc-hero-card {
   flex: 1 1 0;
   transition: flex-grow 700ms var(--ease-emphasized);
 }
-.rlc-card:not(button),
-.rlc-card[aria-current] {
+.rlc-hero-card:not(button),
+.rlc-hero-card[aria-current] {
   flex-grow: 9;
 }
-.rlc-card img {
+.rlc-hero-card img {
   transition: transform 900ms var(--ease-emphasized);
 }
-.rlc-card:not([aria-current]) img {
+.rlc-hero-card:not([aria-current]) img {
   transform: scale(1.15);
 }
 @media (hover: hover) {
-  button.rlc-card:not([aria-current]):hover {
+  button.rlc-hero-card:not([aria-current]):hover {
     flex-grow: 1.6;
   }
 }
@@ -417,8 +417,8 @@ dialog::backdrop {
 }
 @media (prefers-reduced-motion: reduce) {
   .rlc-slider .rlc-slide,
-  .rlc-slider .rlc-card,
-  .rlc-slider .rlc-card img {
+  .rlc-slider .rlc-hero-card,
+  .rlc-slider .rlc-hero-card img {
     transition: none;
   }
   /* No fill, so no autoplay. */

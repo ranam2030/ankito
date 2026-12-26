@@ -8,7 +8,7 @@ export type HeroSlide = { id: string; copy: ReactNode; photo: ReactNode }
 
 const round =
   'inline-flex size-12 items-center justify-center rounded-full border border-current/25 transition hover:bg-current/10 active:scale-90 active:bg-current/20'
-const card = 'rlc-card relative h-full min-w-0 overflow-hidden rounded-[1.75rem]'
+const card = 'rlc-hero-card relative h-full min-w-0 overflow-hidden rounded-[1.75rem]'
 const two = (i: number) => String(i).padStart(2, '0')
 
 /**
